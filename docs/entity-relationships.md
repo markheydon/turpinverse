@@ -1,8 +1,8 @@
 # Entity relationships
 
-**CRM-shaped join graph** for Turpinverse canon and export. Shipped JSON, JSON Schema, `CanonValidator`, CSV export, Hugo publication, and Blazor previews follow this model for real-world CRM import fidelity while keeping Turpinverse as the source of truth for names and stories.
+**CRM-shaped join graph** for Turpinverse canon and export. Shipped JSON, JSON Schema, and `CanonValidator` enforce this model for real-world CRM import fidelity while keeping Turpinverse as the source of truth for names and stories. Hugo and Blazor cover a **subset** of entity types for browsing and CSV export (see [product-surfaces.md](./product-surfaces.md)).
 
-Field-level validation codes **VR-052–VR-059** are enforced in `CanonValidator` and export tests (see [validation-rules.md](./validation-rules.md)).
+Validation codes **VR-001** and up (including expenses and time **VR-100–VR-105**) are enforced in `CanonValidator`; export tests cover additional projection rules such as **VR-059** (see [validation-rules.md](./validation-rules.md)).
 
 Source of truth for **fields**: `canon/*.json`, [`canon/schema/canon-schema.json`](../canon/schema/canon-schema.json), and `src/Turpinverse.Core/Models/`. This page is the **join graph**.
 
@@ -393,7 +393,7 @@ Deals and cases are authored in canon; they are not generated from membership ed
 | Journals, bank accounts, reconciliation | Parked (#32). |
 | Payroll, inventory, purchase orders (separate from bills) | Parked (#32). |
 | Recurring invoices, multi-currency, fixed assets | Parked (#32). |
-| Project tasks and timeslips | **Shipped** — `project-tasks.json`, `timeslips.json` (curated demo set only). |
+| Employee expenses, tasks, and timeslips | **Shipped** in canon — `expenses.json`, `project-tasks.json`, `timeslips.json` (curated demo set). Hugo, Blazor, and CSV export deferred; downstream accounting demos read JSON directly. |
 | Payroll / full timesheet product | Parked (#32) — not the same as demo tasks and slips. |
 | Campaigns, territories, queues, SLAs | Parked (#32). |
 | Document attachments / PDFs | Parked (#32). |
