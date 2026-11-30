@@ -45,7 +45,7 @@ public sealed partial class CanonValidator
         ValidatePayments(canon, violations);
         ValidateCreditNotes(canon, personaIds, organisationIds, violations);
         ValidateActivities(canon, personaIds, violations);
-        ValidateExpenses(canon, personaIds, organisationIds, violations);
+        ValidateExpenses(canon, personaIds, violations);
         ValidateProjectTasks(canon, violations);
         ValidateTimeslips(canon, personaIds, violations);
         ValidateProjectBillingRates(canon, violations);
@@ -3876,10 +3876,8 @@ public sealed partial class CanonValidator
     private static void ValidateExpenses(
         Canon canon,
         HashSet<string> personaIds,
-        HashSet<string> organisationIds,
         List<ValidationViolation> violations)
     {
-        var organisationsById = canon.Organisations.ToDictionary(o => o.Id);
         var projectsById = canon.Projects.ToDictionary(p => p.Id);
         var taxRatesById = canon.TaxRates.ToDictionary(t => t.TaxRateId);
         var personasById = canon.Personas.ToDictionary(p => p.Id);
