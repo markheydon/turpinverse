@@ -99,12 +99,14 @@ Professional extras publish in sandwich order on both channels: intro header →
 - Invoices (index and detail pages with nested line items; related payments on detail; named links to account, contact, deal, case, products, projects, and quotes)
 - Payments (index and detail pages; named link to related invoice)
 - Credit notes (index and detail pages with nested line items; optional link to related invoice)
+- Sales orders and bills (index and detail pages with nested line items; named links to supplier or customer accounts, contacts, deals, cases, products, and projects)
 - Organisation commercial roles on org pages when authored (Customer / Supplier / Partner chips; heading omitted when empty)
 - Articles and galleries (team journal list/detail pages, persona article lists, captioned gallery with lightbox)
 
 **Blazor / CSV today:**
 
-- Tabular deals, cases, projects, products, quotes, invoices, payments, credit notes, and leads datasets with machine-oriented identifier columns in previews and exports (by design for the export channel)
+- Tabular deals, cases, projects, products, quotes, sales orders, invoices, bills, payments, credit notes, activities, and leads datasets with machine-oriented identifier columns in previews and exports (by design for the export channel)
+- **Canon only (no Hugo page or CSV yet):** employee `expenses.json`, delivery `project-tasks.json`, and `timeslips.json`, plus optional `billingRatePerHour` on anchor projects — validated JSON for downstream accounting importers (e.g. FreeAgent) that read `canon/` directly
 - Quote, invoice, and credit note CSV exports are **header-only**; nested line items remain in canon JSON and on Hugo detail pages (flattened document-lines CSV deferred)
 - Payment CSV includes denormalised `accountId` from the target invoice for filtering
 - Account and contact CSV exports include flattened UK postal columns (`registeredOffice*` / `mailing*`)
@@ -123,9 +125,9 @@ These are product facts, not blockers for the channel split above:
 | Leads | **Shipped** — Hugo lead pages; Blazor `/leads` CSV with status/source filters |
 | Quotes | **Shipped** — Hugo quote pages with line items; Blazor `/quotes` CSV (headers only) with status/accountId filters |
 | Invoices, payments, credit notes | **Shipped** — Hugo AR document pages; Blazor `/invoices`, `/payments`, `/credit-notes` CSV (invoice/credit note headers only) |
-| Sales orders, bills | **Shipped** — Hugo fulfilment and AP pages; Blazor `/sales-orders`, `/bills` CSV (headers only) |
-| Bills, sales orders | **Shipped** — Hugo indexes/details; Blazor `/sales-orders`, `/bills` CSV (headers only) with status/accountId filters |
-| Activities | **Planned** — join graph frozen (#45); Hugo/Blazor/CSV land with #38 |
+| Sales orders, bills | **Shipped** — Hugo fulfilment and AP pages; Blazor `/sales-orders`, `/bills` CSV (headers only) with status/accountId filters |
+| Activities | **Shipped** — Blazor `/activities` CSV; Hugo embedded timelines on related record pages (no standalone activities index) |
+| Expenses, project tasks, timeslips | **Canon only** — JSON + `CanonValidator` (VR-100–VR-105); Hugo/Blazor/CSV deferred |
 | Technical IDs in Hugo body copy | **Addressed** — display-name partials and fallbacks; join keys remain in front matter / data JSON only |
 | Blazor filtering / faceting | **Shipped** — dataset pages filter preview and CSV download via shared `ExportFilter` |
 | Hugo completeness vs canon | Generator and layouts must grow as new human-readable entity types are added — articles and galleries **shipped** on Hugo |

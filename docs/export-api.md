@@ -125,7 +125,7 @@ Runs cross-reference validation and returns results. See [validation-rules.md](.
 ```json
 {
   "valid": true,
-  "canonVersion": "1.6.0",
+  "canonVersion": "1.9.0",
   "counts": {
     "personas": 25,
     "organisations": 10,
@@ -142,11 +142,22 @@ Runs cross-reference validation and returns results. See [validation-rules.md](.
     "products": 10,
     "taxRates": 4,
     "leads": 10,
-    "activities": 22
+    "quotes": 8,
+    "invoices": 12,
+    "payments": 12,
+    "creditNotes": 3,
+    "salesOrders": 6,
+    "bills": 6,
+    "activities": 22,
+    "expenses": 8,
+    "projectTasks": 6,
+    "timeslips": 8
   },
   "violations": []
 }
 ```
+
+Counts include commercial document types and employee expense/time entities. There is **no** `GET /api/export/{dataset}` for `expenses`, `project-tasks`, or `timeslips`; consumers load [`canon/`](../canon/) JSON directly (see [entity-relationships.md](./entity-relationships.md#import-mapping-xero--freeagent--quickbooks--sage)).
 
 ## CSV format rules
 
@@ -171,7 +182,7 @@ Turpinverse unique person key is `contactId`. Email is a copied attribute from t
 | Route | Behaviour |
 |-------|-----------|
 | `/` | Dataset summary, validation badge, summary chart |
-| `/contacts`, `/accounts`, `/deals`, `/cases`, `/projects`, `/activities`, `/products`, `/leads`, `/quotes`, `/invoices`, `/payments`, `/credit-notes` | Filtered preview table and download (shared filter; `projects` ignores query filters today) |
+| `/contacts`, `/accounts`, `/deals`, `/cases`, `/projects`, `/activities`, `/products`, `/leads`, `/quotes`, `/sales-orders`, `/invoices`, `/bills`, `/payments`, `/credit-notes` | Filtered preview table and download (shared filter; `projects` ignores query filters today) |
 | `/contacts/{id}` | Contact detail including career/portfolio and professional extras |
 
 Channel intent: [product-surfaces.md](./product-surfaces.md).
