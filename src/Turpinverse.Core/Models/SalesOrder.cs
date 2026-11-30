@@ -7,6 +7,7 @@ public sealed record SalesOrder
     public required string AccountId { get; init; }
     public string? ContactId { get; init; }
     public string? DealId { get; init; }
+    public string? ProjectId { get; init; }
     public required string Status { get; init; }
     public required string OrderDate { get; init; }
     public string? RequestedDeliveryDate { get; init; }

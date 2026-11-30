@@ -7,6 +7,7 @@ public sealed record Quote
     public required string AccountId { get; init; }
     public string? ContactId { get; init; }
     public string? DealId { get; init; }
+    public string? ProjectId { get; init; }
     public required string Status { get; init; }
     public required string IssueDate { get; init; }
     public required string ExpiryDate { get; init; }

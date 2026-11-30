@@ -67,6 +67,36 @@ public class ExpenseValidatorTests
         Assert.Contains(result.Violations, v => v.Rule == "VR-101" && v.EntityId == "expense-001");
     }
 
+    [Fact]
+    public void Validate_HasReceiptWithoutReceiptFile_FailsVr106()
+    {
+        var canon = CreateCanon([Expense("expense-001", hasReceipt: true)]);
+
+        var result = _validator.Validate(canon);
+
+        Assert.Contains(result.Violations, v => v.Rule == "VR-106" && v.EntityId == "expense-001");
+    }
+
+    [Fact]
+    public void Validate_ReceiptFileWhenNotReceipted_FailsVr106()
+    {
+        var canon = CreateCanon([Expense("expense-001", receiptFile: "fixtures/receipt.png")]);
+
+        var result = _validator.Validate(canon);
+
+        Assert.Contains(result.Violations, v => v.Rule == "VR-106" && v.EntityId == "expense-001");
+    }
+
+    [Fact]
+    public void Validate_ReceiptFileOutsideFixtures_FailsVr106()
+    {
+        var canon = CreateCanon([Expense("expense-001", hasReceipt: true, receiptFile: "receipt.png")]);
+
+        var result = _validator.Validate(canon);
+
+        Assert.Contains(result.Violations, v => v.Rule == "VR-106" && v.EntityId == "expense-001");
+    }
+
     private static Canon CreateCanon(
         IReadOnlyList<Expense> expenses,
         IReadOnlyList<Persona>? personas = null) =>
@@ -99,7 +129,9 @@ public class ExpenseValidatorTests
         decimal taxAmount = 20m,
         decimal total = 120m,
         decimal? markupPercent = null,
-        string? billableToProjectId = null) =>
+        string? billableToProjectId = null,
+        bool? hasReceipt = null,
+        string? receiptFile = null) =>
         new()
         {
             ExpenseId = expenseId,
@@ -114,6 +146,8 @@ public class ExpenseValidatorTests
             Billable = billableToProjectId is not null,
             BillableToProjectId = billableToProjectId,
             MarkupPercent = markupPercent,
+            HasReceipt = hasReceipt,
+            ReceiptFile = receiptFile,
             Status = "Submitted"
         };
 

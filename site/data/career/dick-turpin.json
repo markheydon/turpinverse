@@ -151,7 +151,8 @@
         "icon": null,
         "tooltip": null
       },
-      "featured": true
+      "featured": true,
+      "billingRatePerHour": 120
     },
     {
       "id": "essex-procurement-hub",
@@ -178,7 +179,8 @@
       "dealId": null,
       "caseIds": [],
       "featuredCta": null,
-      "featured": null
+      "featured": null,
+      "billingRatePerHour": 95
     },
     {
       "id": "palmer-identity-vault",
@@ -207,7 +209,8 @@
       "dealId": null,
       "caseIds": [],
       "featuredCta": null,
-      "featured": null
+      "featured": null,
+      "billingRatePerHour": 185
     }
   ],
   "achievements": [

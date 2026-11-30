@@ -106,7 +106,7 @@ Professional extras publish in sandwich order on both channels: intro header →
 **Blazor / CSV today:**
 
 - Tabular deals, cases, projects, products, quotes, sales orders, invoices, bills, payments, credit notes, activities, and leads datasets with machine-oriented identifier columns in previews and exports (by design for the export channel)
-- **Canon only (no Hugo page or CSV yet):** employee `expenses.json`, delivery `project-tasks.json`, and `timeslips.json`, plus optional `billingRatePerHour` on anchor projects — validated JSON for downstream accounting importers (e.g. FreeAgent) that read `canon/` directly
+- **Canon only (no Hugo page or CSV yet):** employee expenses, project tasks, timeslips, and accounting fixtures (`notes.json`, bank accounts and explanations, credit-note reconciliations, price-list items, capital assets; reference-only stock and recurring-invoice rows) — validated by `CanonValidator` (VR-100–VR-116); downstream importers (e.g. [FreeAgent.NET](https://github.com/markheydon/freeagent-dotnet)) read [`canon/`](../canon/) directly ([seedable vs reference-only](../canon/README.md#freeagentnet-seedable-vs-reference-only))
 - Quote, invoice, and credit note CSV exports are **header-only**; nested line items remain in canon JSON and on Hugo detail pages (flattened document-lines CSV deferred)
 - Payment CSV includes denormalised `accountId` from the target invoice for filtering
 - Account and contact CSV exports include flattened UK postal columns (`registeredOffice*` / `mailing*`)
@@ -127,7 +127,7 @@ These are product facts, not blockers for the channel split above:
 | Invoices, payments, credit notes | **Shipped** — Hugo AR document pages; Blazor `/invoices`, `/payments`, `/credit-notes` CSV (invoice/credit note headers only) |
 | Sales orders, bills | **Shipped** — Hugo fulfilment and AP pages; Blazor `/sales-orders`, `/bills` CSV (headers only) with status/accountId filters |
 | Activities | **Shipped** — Blazor `/activities` CSV; Hugo embedded timelines on related record pages (no standalone activities index) |
-| Expenses, project tasks, timeslips | **Canon only** — JSON + `CanonValidator` (VR-100–VR-105); Hugo/Blazor/CSV deferred |
+| Employee expenses, tasks, time, and accounting fixtures | **Canon only** — JSON + `CanonValidator` (VR-100–VR-116); payroll remains doc-only ([freeagent-payroll-playbook.md](./freeagent-payroll-playbook.md)); Hugo/Blazor/CSV deferred |
 | Technical IDs in Hugo body copy | **Addressed** — display-name partials and fallbacks; join keys remain in front matter / data JSON only |
 | Blazor filtering / faceting | **Shipped** — dataset pages filter preview and CSV download via shared `ExportFilter` |
 | Hugo completeness vs canon | Generator and layouts must grow as new human-readable entity types are added — articles and galleries **shipped** on Hugo |
@@ -136,6 +136,8 @@ These are product facts, not blockers for the channel split above:
 
 - [README.md](../README.md) — repository overview and quickstart
 - [canon/README.md](../canon/README.md) — using the datasets from another project
+- [entity-relationships.md](./entity-relationships.md) — join graph and importer mapping
+- [freeagent-payroll-playbook.md](./freeagent-payroll-playbook.md) — UK payroll sandbox (reference; not canon JSON)
 - [universe-voice.md](./universe-voice.md) — tone and copy conventions
 - [engineering.md](./engineering.md) — how this repo is maintained
 - [adr/](../adr/) — why the model looks this way

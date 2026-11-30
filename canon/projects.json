@@ -52,6 +52,7 @@
       }
     ],
     "organisationId": "essex-gang",
-    "contactId": "dick-turpin"
+    "contactId": "dick-turpin",
+    "billingRatePerHour": 95
   }
 ]

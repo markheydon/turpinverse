@@ -1,0 +1,42 @@
+[
+  {
+    "recurringInvoiceId": "rinv-001",
+    "accountId": "highway-commission",
+    "contactId": "henry-clayton",
+    "frequency": "Monthly",
+    "status": "Active",
+    "nextIssueDate": "2026-11-01",
+    "currency": "GBP",
+    "lines": [
+      {
+        "description": "Corridor Optimisation Retainer",
+        "quantity": 1,
+        "unitPrice": 4500,
+        "taxRateId": "tax-standard",
+        "lineTotal": 4500,
+        "productId": "corridor-optimisation-retainer"
+      }
+    ]
+  },
+  {
+    "recurringInvoiceId": "rinv-002",
+    "accountId": "brazier-legal",
+    "contactId": "mary-brazier",
+    "projectId": "palmer-identity-vault",
+    "frequency": "Quarterly",
+    "status": "Draft",
+    "nextIssueDate": "2027-01-01",
+    "currency": "GBP",
+    "lines": [
+      {
+        "description": "Identity Management Advisory Hour — vault review",
+        "quantity": 4,
+        "unitPrice": 185,
+        "taxRateId": "tax-standard",
+        "lineTotal": 740,
+        "productId": "identity-advisory-hour",
+        "projectId": "palmer-identity-vault"
+      }
+    ]
+  }
+]

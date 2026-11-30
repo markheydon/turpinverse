@@ -125,7 +125,7 @@ Runs cross-reference validation and returns results. See [validation-rules.md](.
 ```json
 {
   "valid": true,
-  "canonVersion": "1.9.0",
+  "canonVersion": "1.10.0",
   "counts": {
     "personas": 25,
     "organisations": 10,
@@ -142,7 +142,7 @@ Runs cross-reference validation and returns results. See [validation-rules.md](.
     "products": 10,
     "taxRates": 4,
     "leads": 10,
-    "quotes": 8,
+    "quotes": 9,
     "invoices": 12,
     "payments": 12,
     "creditNotes": 3,
@@ -151,13 +151,21 @@ Runs cross-reference validation and returns results. See [validation-rules.md](.
     "activities": 22,
     "expenses": 8,
     "projectTasks": 6,
-    "timeslips": 8
+    "timeslips": 8,
+    "notes": 3,
+    "bankAccounts": 2,
+    "bankTransactionExplanations": 6,
+    "creditNoteReconciliations": 1,
+    "priceListItems": 5,
+    "stockItems": 2,
+    "recurringInvoices": 2,
+    "capitalAssets": 2
   },
   "violations": []
 }
 ```
 
-Counts include commercial document types and employee expense/time entities. There is **no** `GET /api/export/{dataset}` for `expenses`, `project-tasks`, or `timeslips`; consumers load [`canon/`](../canon/) JSON directly (see [entity-relationships.md](./entity-relationships.md#import-mapping-xero--freeagent--quickbooks--sage)).
+Counts include commercial document types, employee expense/time entities, and accounting fixtures. There is **no** `GET /api/export/{dataset}` for those canon-only types (expenses through capital assets in the example above); consumers load [`canon/`](../canon/) JSON directly (see [entity-relationships.md](./entity-relationships.md#import-mapping-xero--freeagent--quickbooks--sage) and [canon/README.md](../canon/README.md#freeagentnet-seedable-vs-reference-only)).
 
 ## CSV format rules
 

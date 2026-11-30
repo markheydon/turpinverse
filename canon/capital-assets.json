@@ -1,0 +1,13 @@
+[
+  {
+    "capitalAssetId": "cap-001",
+    "description": "Corridor diagnostic server — fleet telemetry ingest rack",
+    "purchasedOn": "2026-04-01"
+  },
+  {
+    "capitalAssetId": "cap-002",
+    "description": "Legacy Essex procurement terminal — decommissioned after hub sunset",
+    "purchasedOn": "1731-06-01",
+    "disposedOn": "2026-01-15"
+  }
+]

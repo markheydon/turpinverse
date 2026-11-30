@@ -1,0 +1,54 @@
+[
+  {
+    "explanationId": "bte-001",
+    "datedOn": "2026-03-18",
+    "description": "Office stationery replenishment — general admin",
+    "grossValue": -38.88,
+    "currency": "GBP",
+    "spendCategory": "office-supplies"
+  },
+  {
+    "explanationId": "bte-002",
+    "datedOn": "1737-11-25",
+    "description": "Palmer vault milestone client refund — markup rebill",
+    "grossValue": -120,
+    "currency": "GBP",
+    "projectId": "palmer-identity-vault",
+    "rebillType": "markup",
+    "rebillFactor": 10
+  },
+  {
+    "explanationId": "bte-003",
+    "datedOn": "2026-05-30",
+    "description": "Partial settlement — corridor assessment INV-2026-0190",
+    "grossValue": 8000,
+    "currency": "GBP",
+    "invoiceId": "inv-005"
+  },
+  {
+    "explanationId": "bte-004",
+    "datedOn": "1738-07-20",
+    "description": "Supplier payment — Brazier advisory invoice",
+    "grossValue": -1850,
+    "currency": "GBP",
+    "billId": "bill-003"
+  },
+  {
+    "explanationId": "bte-005",
+    "datedOn": "2026-09-01",
+    "description": "Reserve funding transfer — operating to reserve",
+    "grossValue": -5000,
+    "currency": "GBP",
+    "fromBankAccountId": "bank-operating",
+    "toBankAccountId": "bank-reserve"
+  },
+  {
+    "explanationId": "bte-006",
+    "datedOn": "2026-04-01",
+    "description": "Capital purchase — corridor diagnostic server rack",
+    "grossValue": -4200,
+    "currency": "GBP",
+    "isCapitalPurchase": true,
+    "capitalAssetId": "cap-001"
+  }
+]

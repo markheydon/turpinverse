@@ -2,6 +2,7 @@
   {
     "billId": "bill-001",
     "billNumber": "BILL-2026-0041",
+    "isPaidByHirePurchase": true,
     "supplierAccountId": "king-equine-trading",
     "contactId": "george-chapman",
     "dealId": "deal-016",
@@ -22,7 +23,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 2550,
         "productId": "equine-asset-hire-day",
-        "projectId": "black-bess-route-optimiser"
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": "markup",
+        "rebillFactor": 10,
+        "rebillToProjectId": "palmer-identity-vault"
       },
       {
         "description": "Identity Management Advisory Hour",
@@ -95,7 +99,9 @@
         "taxRateId": "tax-standard",
         "lineTotal": 1850,
         "productId": "identity-advisory-hour",
-        "projectId": "palmer-identity-vault"
+        "projectId": "palmer-identity-vault",
+        "rebillType": "markup",
+        "rebillFactor": 15
       },
       {
         "description": "Alias Documentation Pack",

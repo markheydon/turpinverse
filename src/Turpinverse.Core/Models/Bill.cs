@@ -17,5 +17,6 @@ public sealed record Bill
     public required decimal Total { get; init; }
     public required decimal AmountDue { get; init; }
     public string? Notes { get; init; }
+    public bool? IsPaidByHirePurchase { get; init; }
     public required IReadOnlyList<BillLine> Lines { get; init; }
 }

@@ -48,6 +48,14 @@ public sealed class JsonCanonRepository : ICanonRepository
         var expenses = await ReadArrayAsync<Expense>("expenses.json", cancellationToken);
         var projectTasks = await ReadArrayAsync<ProjectTask>("project-tasks.json", cancellationToken);
         var timeslips = await ReadArrayAsync<Timeslip>("timeslips.json", cancellationToken);
+        var notes = await ReadArrayAsync<CanonNote>("notes.json", cancellationToken);
+        var bankAccounts = await ReadArrayAsync<BankAccount>("bank-accounts.json", cancellationToken);
+        var bankExplanations = await ReadArrayAsync<BankTransactionExplanation>("bank-transaction-explanations.json", cancellationToken);
+        var creditNoteReconciliations = await ReadArrayAsync<CreditNoteReconciliation>("credit-note-reconciliations.json", cancellationToken);
+        var priceListItems = await ReadArrayAsync<PriceListItem>("price-list-items.json", cancellationToken);
+        var stockItems = await ReadArrayAsync<StockItem>("stock-items.json", cancellationToken);
+        var recurringInvoices = await ReadArrayAsync<RecurringInvoice>("recurring-invoices.json", cancellationToken);
+        var capitalAssets = await ReadArrayAsync<CapitalAsset>("capital-assets.json", cancellationToken);
 
         return new Canon
         {
@@ -78,7 +86,15 @@ public sealed class JsonCanonRepository : ICanonRepository
             Activities = activities,
             Expenses = expenses,
             ProjectTasks = projectTasks,
-            Timeslips = timeslips
+            Timeslips = timeslips,
+            Notes = notes,
+            BankAccounts = bankAccounts,
+            BankTransactionExplanations = bankExplanations,
+            CreditNoteReconciliations = creditNoteReconciliations,
+            PriceListItems = priceListItems,
+            StockItems = stockItems,
+            RecurringInvoices = recurringInvoices,
+            CapitalAssets = capitalAssets
         };
     }
 

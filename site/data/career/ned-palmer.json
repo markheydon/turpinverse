@@ -35,7 +35,8 @@
         "icon": null,
         "tooltip": null
       },
-      "featured": true
+      "featured": true,
+      "billingRatePerHour": 120
     }
   ],
   "achievements": [

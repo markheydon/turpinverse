@@ -30,4 +30,12 @@ public sealed record Canon
     public IReadOnlyList<Expense> Expenses { get; init; } = [];
     public IReadOnlyList<ProjectTask> ProjectTasks { get; init; } = [];
     public IReadOnlyList<Timeslip> Timeslips { get; init; } = [];
+    public IReadOnlyList<CanonNote> Notes { get; init; } = [];
+    public IReadOnlyList<BankAccount> BankAccounts { get; init; } = [];
+    public IReadOnlyList<BankTransactionExplanation> BankTransactionExplanations { get; init; } = [];
+    public IReadOnlyList<CreditNoteReconciliation> CreditNoteReconciliations { get; init; } = [];
+    public IReadOnlyList<PriceListItem> PriceListItems { get; init; } = [];
+    public IReadOnlyList<StockItem> StockItems { get; init; } = [];
+    public IReadOnlyList<RecurringInvoice> RecurringInvoices { get; init; } = [];
+    public IReadOnlyList<CapitalAsset> CapitalAssets { get; init; } = [];
 }

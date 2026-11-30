@@ -32,7 +32,15 @@
     "activities",
     "expenses",
     "projectTasks",
-    "timeslips"
+    "timeslips",
+    "notes",
+    "bankAccounts",
+    "bankTransactionExplanations",
+    "creditNoteReconciliations",
+    "priceListItems",
+    "stockItems",
+    "recurringInvoices",
+    "capitalAssets"
   ],
   "properties": {
     "version": {
@@ -165,6 +173,46 @@
       "type": "array",
       "minItems": 4,
       "items": { "$ref": "#/$defs/Timeslip" }
+    },
+    "notes": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/CanonNote" }
+    },
+    "bankAccounts": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/BankAccount" }
+    },
+    "bankTransactionExplanations": {
+      "type": "array",
+      "minItems": 5,
+      "items": { "$ref": "#/$defs/BankTransactionExplanation" }
+    },
+    "creditNoteReconciliations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/CreditNoteReconciliation" }
+    },
+    "priceListItems": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "$ref": "#/$defs/PriceListItem" }
+    },
+    "stockItems": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/StockItem" }
+    },
+    "recurringInvoices": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/RecurringInvoice" }
+    },
+    "capitalAssets": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "#/$defs/CapitalAsset" }
     }
   },
   "$defs": {
@@ -313,6 +361,9 @@
         "billable": { "type": "boolean" },
         "markupPercent": { "type": "number", "minimum": 0, "maximum": 100 },
         "hasReceipt": { "type": "boolean" },
+        "receiptFile": { "type": "string", "maxLength": 200 },
+        "isCapitalPurchase": { "type": "boolean" },
+        "capitalAssetId": { "$ref": "#/$defs/slug" },
         "status": {
           "type": "string",
           "enum": ["Draft", "Submitted", "Approved", "Rejected"]
@@ -532,6 +583,7 @@
         "accountId": { "$ref": "#/$defs/slug" },
         "contactId": { "$ref": "#/$defs/slug" },
         "dealId": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" },
         "status": {
           "type": "string",
           "enum": ["Draft", "Sent", "Accepted", "Declined", "Expired"]
@@ -591,6 +643,7 @@
         "contactId": { "$ref": "#/$defs/slug" },
         "dealId": { "$ref": "#/$defs/slug" },
         "caseId": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" },
         "status": {
           "type": "string",
           "enum": ["Draft", "Authorised", "Paid", "Overdue", "Void"]
@@ -681,6 +734,7 @@
         "accountId": { "$ref": "#/$defs/slug" },
         "contactId": { "$ref": "#/$defs/slug" },
         "dealId": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" },
         "status": {
           "type": "string",
           "enum": ["Draft", "Confirmed", "Fulfilled", "Cancelled"]
@@ -717,7 +771,13 @@
         "taxRateId": { "$ref": "#/$defs/slug" },
         "lineTotal": { "type": "number", "minimum": 0 },
         "productId": { "$ref": "#/$defs/slug" },
-        "projectId": { "$ref": "#/$defs/slug" }
+        "projectId": { "$ref": "#/$defs/slug" },
+        "rebillType": {
+          "type": "string",
+          "enum": ["cost", "markup", "price"]
+        },
+        "rebillFactor": { "type": "number", "minimum": 0 },
+        "rebillToProjectId": { "$ref": "#/$defs/slug" }
       }
     },
     "Bill": {
@@ -753,6 +813,7 @@
         "total": { "type": "number", "minimum": 0 },
         "amountDue": { "type": "number", "minimum": 0 },
         "notes": { "type": "string", "maxLength": 1000 },
+        "isPaidByHirePurchase": { "type": "boolean" },
         "lines": {
           "type": "array",
           "minItems": 2,
@@ -1118,6 +1179,145 @@
           "minItems": 1,
           "items": { "$ref": "#/$defs/ProfessionalSocial" }
         }
+      }
+    },
+    "CanonNote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["noteId", "body", "datedOn"],
+      "properties": {
+        "noteId": { "$ref": "#/$defs/slug" },
+        "body": { "type": "string", "maxLength": 2000 },
+        "datedOn": { "$ref": "#/$defs/isoDateOrMonth" },
+        "contactId": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "BankAccount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bankAccountId", "name", "currency"],
+      "properties": {
+        "bankAccountId": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string", "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["GBP"] }
+      }
+    },
+    "BankTransactionExplanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["explanationId", "datedOn", "description", "grossValue", "currency"],
+      "properties": {
+        "explanationId": { "$ref": "#/$defs/slug" },
+        "datedOn": { "$ref": "#/$defs/isoDateOrMonth" },
+        "description": { "type": "string", "maxLength": 500 },
+        "grossValue": { "type": "number" },
+        "currency": { "type": "string", "enum": ["GBP"] },
+        "spendCategory": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" },
+        "rebillType": {
+          "type": "string",
+          "enum": ["cost", "markup", "price"]
+        },
+        "rebillFactor": { "type": "number", "minimum": 0 },
+        "invoiceId": { "$ref": "#/$defs/slug" },
+        "billId": { "$ref": "#/$defs/slug" },
+        "fromBankAccountId": { "$ref": "#/$defs/slug" },
+        "toBankAccountId": { "$ref": "#/$defs/slug" },
+        "isCapitalPurchase": { "type": "boolean" },
+        "capitalAssetId": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "CreditNoteReconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reconciliationId", "creditNoteId", "invoiceId", "grossValue", "datedOn"],
+      "properties": {
+        "reconciliationId": { "$ref": "#/$defs/slug" },
+        "creditNoteId": { "$ref": "#/$defs/slug" },
+        "invoiceId": { "$ref": "#/$defs/slug" },
+        "grossValue": { "type": "number", "exclusiveMinimum": 1 },
+        "datedOn": { "$ref": "#/$defs/isoDateOrMonth" }
+      }
+    },
+    "PriceListItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["priceListItemId", "code", "description", "price", "itemType", "quantity", "vatStatus"],
+      "properties": {
+        "priceListItemId": { "$ref": "#/$defs/slug" },
+        "code": { "type": "string", "maxLength": 40 },
+        "description": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number", "minimum": 0 },
+        "itemType": { "type": "string", "maxLength": 40 },
+        "quantity": { "type": "number", "minimum": 0 },
+        "vatStatus": {
+          "type": "string",
+          "enum": ["standard", "reduced", "zero", "out_of_scope"]
+        },
+        "productId": { "$ref": "#/$defs/slug" },
+        "stockItemId": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "StockItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stockItemId", "description", "openingQuantity", "openingBalance", "currency"],
+      "properties": {
+        "stockItemId": { "$ref": "#/$defs/slug" },
+        "description": { "type": "string", "maxLength": 500 },
+        "openingQuantity": { "type": "number", "minimum": 0 },
+        "openingBalance": { "type": "number", "minimum": 0 },
+        "currency": { "type": "string", "enum": ["GBP"] }
+      }
+    },
+    "RecurringInvoiceLine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "quantity", "unitPrice", "taxRateId", "lineTotal"],
+      "properties": {
+        "description": { "type": "string", "maxLength": 500 },
+        "quantity": { "type": "number", "minimum": 0 },
+        "unitPrice": { "type": "number", "minimum": 0 },
+        "taxRateId": { "$ref": "#/$defs/slug" },
+        "lineTotal": { "type": "number", "minimum": 0 },
+        "productId": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" }
+      }
+    },
+    "RecurringInvoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["recurringInvoiceId", "accountId", "frequency", "status", "nextIssueDate", "currency", "lines"],
+      "properties": {
+        "recurringInvoiceId": { "$ref": "#/$defs/slug" },
+        "accountId": { "$ref": "#/$defs/slug" },
+        "contactId": { "$ref": "#/$defs/slug" },
+        "projectId": { "$ref": "#/$defs/slug" },
+        "frequency": { "type": "string", "maxLength": 40 },
+        "status": {
+          "type": "string",
+          "enum": ["Draft", "Active"]
+        },
+        "nextIssueDate": { "$ref": "#/$defs/isoDateOrMonth" },
+        "currency": { "type": "string", "enum": ["GBP"] },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/RecurringInvoiceLine" }
+        }
+      }
+    },
+    "CapitalAsset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capitalAssetId", "description", "purchasedOn"],
+      "properties": {
+        "capitalAssetId": { "$ref": "#/$defs/slug" },
+        "description": { "type": "string", "maxLength": 500 },
+        "purchasedOn": { "$ref": "#/$defs/isoDateOrMonth" },
+        "disposedOn": { "$ref": "#/$defs/isoDateOrMonth" }
       }
     }
   }

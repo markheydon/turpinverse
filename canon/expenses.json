@@ -14,6 +14,7 @@
     "billable": true,
     "markupPercent": 10,
     "hasReceipt": true,
+    "receiptFile": "fixtures/receipt.png",
     "status": "Approved"
   },
   {
@@ -45,6 +46,7 @@
     "billable": true,
     "markupPercent": 15,
     "hasReceipt": true,
+    "receiptFile": "fixtures/receipt.png",
     "status": "Approved"
   },
   {
@@ -62,6 +64,7 @@
     "billable": true,
     "markupPercent": 5,
     "hasReceipt": true,
+    "receiptFile": "fixtures/receipt.png",
     "status": "Approved"
   },
   {
@@ -106,6 +109,7 @@
     "billable": true,
     "markupPercent": 10,
     "hasReceipt": true,
+    "receiptFile": "fixtures/receipt.png",
     "status": "Submitted"
   },
   {
@@ -123,6 +127,7 @@
     "billable": true,
     "markupPercent": 10,
     "hasReceipt": true,
+    "receiptFile": "fixtures/receipt.png",
     "status": "Approved"
   }
 ]

@@ -8,6 +8,7 @@ public sealed record Invoice
     public string? ContactId { get; init; }
     public string? DealId { get; init; }
     public string? CaseId { get; init; }
+    public string? ProjectId { get; init; }
     public required string Status { get; init; }
     public required string IssueDate { get; init; }
     public required string DueDate { get; init; }

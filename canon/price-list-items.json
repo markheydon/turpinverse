@@ -1,0 +1,54 @@
+[
+  {
+    "priceListItemId": "pli-001",
+    "code": "ID-ADV-HR",
+    "description": "Identity Management Advisory Hour",
+    "price": 185,
+    "itemType": "Services",
+    "quantity": 1,
+    "vatStatus": "standard",
+    "productId": "identity-advisory-hour",
+    "stockItemId": "stk-advisory-hour"
+  },
+  {
+    "priceListItemId": "pli-002",
+    "code": "EQ-HIRE-D",
+    "description": "Equine Asset Hire — Day Rate",
+    "price": 850,
+    "itemType": "Services",
+    "quantity": 1,
+    "vatStatus": "standard",
+    "productId": "equine-asset-hire-day",
+    "stockItemId": "stk-equine-hire-day"
+  },
+  {
+    "priceListItemId": "pli-003",
+    "code": "CORR-RET-01",
+    "description": "Corridor Optimisation Retainer",
+    "price": 4500,
+    "itemType": "Services",
+    "quantity": 1,
+    "vatStatus": "standard",
+    "productId": "corridor-optimisation-retainer"
+  },
+  {
+    "priceListItemId": "pli-004",
+    "code": "LOG-OVR",
+    "description": "Overnight Logistics Surcharge",
+    "price": 320,
+    "itemType": "Products",
+    "quantity": 1,
+    "vatStatus": "standard",
+    "productId": "overnight-logistics-surcharge"
+  },
+  {
+    "priceListItemId": "pli-005",
+    "code": "FOREST-SEC",
+    "description": "Forest Patrol — Sector Day",
+    "price": 750,
+    "itemType": "Services",
+    "quantity": 1,
+    "vatStatus": "zero",
+    "productId": "forest-patrol-sector"
+  }
+]

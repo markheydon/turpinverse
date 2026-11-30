@@ -1,0 +1,20 @@
+[
+  {
+    "noteId": "note-001",
+    "body": "Home books reminder — reconcile corridor retainers before the Essex merger archive review.",
+    "datedOn": "2026-03-01",
+    "contactId": "dick-turpin"
+  },
+  {
+    "noteId": "note-002",
+    "body": "Palmer vault — counsel sign-off required before SSO cutover weekend.",
+    "datedOn": "1737-10-20",
+    "projectId": "palmer-identity-vault"
+  },
+  {
+    "noteId": "note-003",
+    "body": "Black Bess corridor trials — mileage log disputes tracked separately from hire-day billing.",
+    "datedOn": "2026-05-10",
+    "projectId": "black-bess-route-optimiser"
+  }
+]

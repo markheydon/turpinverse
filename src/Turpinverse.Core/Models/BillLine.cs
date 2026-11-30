@@ -9,4 +9,7 @@ public sealed record BillLine
     public required decimal LineTotal { get; init; }
     public string? ProductId { get; init; }
     public string? ProjectId { get; init; }
+    public string? RebillType { get; init; }
+    public decimal? RebillFactor { get; init; }
+    public string? RebillToProjectId { get; init; }
 }

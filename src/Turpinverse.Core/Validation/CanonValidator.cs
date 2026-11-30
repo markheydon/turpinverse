@@ -49,6 +49,14 @@ public sealed partial class CanonValidator
         ValidateProjectTasks(canon, violations);
         ValidateTimeslips(canon, personaIds, violations);
         ValidateProjectBillingRates(canon, violations);
+        ValidatePalmerWorkspace(canon, violations);
+        ValidateNotes(canon, personaIds, violations);
+        ValidateBankAccounts(canon, violations);
+        ValidateBankTransactionExplanations(canon, violations);
+        ValidateCreditNoteReconciliations(canon, violations);
+        ValidatePriceListItems(canon, violations);
+        ValidateCapitalAssetsAndPurchases(canon, violations);
+        ValidateReferenceAccountingDatasets(canon, personaIds, organisationIds, violations);
         ValidateTone(canon, violations);
 
         var counts = new Dictionary<string, int>
@@ -77,7 +85,15 @@ public sealed partial class CanonValidator
             ["activities"] = canon.Activities.Count,
             ["expenses"] = canon.Expenses.Count,
             ["projectTasks"] = canon.ProjectTasks.Count,
-            ["timeslips"] = canon.Timeslips.Count
+            ["timeslips"] = canon.Timeslips.Count,
+            ["notes"] = canon.Notes.Count,
+            ["bankAccounts"] = canon.BankAccounts.Count,
+            ["bankTransactionExplanations"] = canon.BankTransactionExplanations.Count,
+            ["creditNoteReconciliations"] = canon.CreditNoteReconciliations.Count,
+            ["priceListItems"] = canon.PriceListItems.Count,
+            ["stockItems"] = canon.StockItems.Count,
+            ["recurringInvoices"] = canon.RecurringInvoices.Count,
+            ["capitalAssets"] = canon.CapitalAssets.Count
         };
 
         return new CanonValidationResult(
@@ -1268,6 +1284,15 @@ public sealed partial class CanonValidator
                 dealIdCounts[quote.DealId] = count + 1;
             }
 
+            if (!string.IsNullOrWhiteSpace(quote.ProjectId) && !projectsById.ContainsKey(quote.ProjectId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-071",
+                    $"Quote '{quote.QuoteId}' references unknown project '{quote.ProjectId}'",
+                    "Quote",
+                    quote.QuoteId));
+            }
+
             ValidateQuoteMoney(quote, taxRatesById, productIds, projectsById, violations);
         }
 
@@ -1607,6 +1632,26 @@ public sealed partial class CanonValidator
                     violations.Add(new ValidationViolation(
                         "VR-077",
                         $"Invoice '{invoice.InvoiceId}' references unknown case '{invoice.CaseId}'",
+                        "Invoice",
+                        invoice.InvoiceId));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(invoice.ProjectId))
+            {
+                if (!projectsById.TryGetValue(invoice.ProjectId, out var headerProject))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-077",
+                        $"Invoice '{invoice.InvoiceId}' references unknown project '{invoice.ProjectId}'",
+                        "Invoice",
+                        invoice.InvoiceId));
+                }
+                else if (!string.Equals(headerProject.OrganisationId, invoice.AccountId, StringComparison.Ordinal))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-077",
+                        $"Invoice '{invoice.InvoiceId}' project '{invoice.ProjectId}' is not sponsored by account '{invoice.AccountId}'",
                         "Invoice",
                         invoice.InvoiceId));
                 }
@@ -2095,6 +2140,26 @@ public sealed partial class CanonValidator
                 }
             }
 
+            if (!string.IsNullOrWhiteSpace(salesOrder.ProjectId))
+            {
+                if (!projectsById.TryGetValue(salesOrder.ProjectId, out var headerProject))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-087",
+                        $"Sales order '{salesOrder.SalesOrderId}' references unknown project '{salesOrder.ProjectId}'",
+                        "SalesOrder",
+                        salesOrder.SalesOrderId));
+                }
+                else if (!string.Equals(headerProject.OrganisationId, salesOrder.AccountId, StringComparison.Ordinal))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-087",
+                        $"Sales order '{salesOrder.SalesOrderId}' project '{salesOrder.ProjectId}' is not sponsored by account '{salesOrder.AccountId}'",
+                        "SalesOrder",
+                        salesOrder.SalesOrderId));
+                }
+            }
+
             if (!string.IsNullOrWhiteSpace(salesOrder.RequestedDeliveryDate)
                 && (!TryCompareDates(salesOrder.OrderDate, salesOrder.RequestedDeliveryDate, out var deliveryOrder)
                     || deliveryOrder > 0))
@@ -2262,6 +2327,7 @@ public sealed partial class CanonValidator
         var seenBillNumbers = new HashSet<string>(StringComparer.Ordinal);
         var hasOverdue = false;
         var hasCase011 = false;
+        var hasHirePurchase = false;
 
         foreach (var bill in canon.Bills)
         {
@@ -2437,6 +2503,19 @@ public sealed partial class CanonValidator
                 hasOverdue = true;
             }
 
+            if (bill.IsPaidByHirePurchase == true)
+            {
+                hasHirePurchase = true;
+                if (string.Equals(bill.Status, "Draft", StringComparison.Ordinal))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-114",
+                        $"Bill '{bill.BillId}' cannot set isPaidByHirePurchase when status is Draft",
+                        "Bill",
+                        bill.BillId));
+                }
+            }
+
             ValidateBillMoney(bill, taxRatesById, productIds, projectsById, violations);
         }
 
@@ -2463,6 +2542,15 @@ public sealed partial class CanonValidator
             violations.Add(new ValidationViolation(
                 "VR-095",
                 "At least one bill must have status Overdue",
+                "Bill",
+                "bills"));
+        }
+
+        if (!hasHirePurchase)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-114",
+                "At least one bill must set isPaidByHirePurchase",
                 "Bill",
                 "bills"));
         }
@@ -2519,6 +2607,8 @@ public sealed partial class CanonValidator
                     "Bill",
                     bill.BillId));
             }
+
+            ValidateBillLineRebillFields(bill.BillId, line, projectsById, violations);
         }
 
         var computedSubtotal = bill.Lines.Sum(l => l.LineTotal);
@@ -4013,6 +4103,49 @@ public sealed partial class CanonValidator
             if (expense.HasReceipt == true)
             {
                 hasReceipt = true;
+                if (string.IsNullOrWhiteSpace(expense.ReceiptFile))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-106",
+                        $"Expense '{expense.ExpenseId}' requires receiptFile when hasReceipt is true",
+                        "Expense",
+                        expense.ExpenseId));
+                }
+                else if (!IsValidCanonRelativePath(expense.ReceiptFile))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-106",
+                        $"Expense '{expense.ExpenseId}' receiptFile must be a safe relative path under canon",
+                        "Expense",
+                        expense.ExpenseId));
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(expense.ReceiptFile))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-106",
+                    $"Expense '{expense.ExpenseId}' cannot set receiptFile when hasReceipt is false or omitted",
+                    "Expense",
+                    expense.ExpenseId));
+            }
+
+            if (expense.IsCapitalPurchase == true && string.IsNullOrWhiteSpace(expense.CapitalAssetId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-115",
+                    $"Expense '{expense.ExpenseId}' requires capitalAssetId when isCapitalPurchase is true",
+                    "Expense",
+                    expense.ExpenseId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(expense.CapitalAssetId)
+                && !canon.CapitalAssets.Any(a => a.CapitalAssetId == expense.CapitalAssetId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-115",
+                    $"Expense '{expense.ExpenseId}' references unknown capitalAssetId '{expense.CapitalAssetId}'",
+                    "Expense",
+                    expense.ExpenseId));
             }
 
             if (!expense.Billable && expense.ProjectId == PalmerIdentityVaultId)
@@ -4270,6 +4403,696 @@ public sealed partial class CanonValidator
                 $"At least 3 bill lines must reference '{BlackBessRouteOptimiserId}', found {bessBillLineCount}",
                 "Project",
                 BlackBessRouteOptimiserId));
+        }
+    }
+
+    private static readonly HashSet<string> AllowedRebillTypes = new(StringComparer.Ordinal)
+    {
+        "cost", "markup", "price"
+    };
+
+    private static readonly HashSet<string> AllowedVatStatuses = new(StringComparer.Ordinal)
+    {
+        "standard", "reduced", "zero", "out_of_scope"
+    };
+
+    private static readonly HashSet<string> AllowedRecurringStatuses = new(StringComparer.Ordinal)
+    {
+        "Draft", "Active"
+    };
+
+    private static bool IsValidCanonRelativePath(string path) =>
+        !path.StartsWith('/') && !path.Contains("..", StringComparison.Ordinal)
+        && path.StartsWith("fixtures/", StringComparison.Ordinal);
+
+    private static void ValidateBillLineRebillFields(
+        string billId,
+        BillLine line,
+        Dictionary<string, Project> projectsById,
+        List<ValidationViolation> violations)
+    {
+        var hasRebillType = !string.IsNullOrWhiteSpace(line.RebillType);
+        var hasRebillFactor = line.RebillFactor is not null;
+        var hasRebillTo = !string.IsNullOrWhiteSpace(line.RebillToProjectId);
+
+        if (!hasRebillType && !hasRebillFactor && !hasRebillTo)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(line.ProjectId))
+        {
+            violations.Add(new ValidationViolation(
+                "VR-108",
+                $"Bill '{billId}' line cannot set rebill fields without projectId",
+                "Bill",
+                billId));
+            return;
+        }
+
+        if (hasRebillType && !AllowedRebillTypes.Contains(line.RebillType!))
+        {
+            violations.Add(new ValidationViolation(
+                "VR-108",
+                $"Bill '{billId}' line rebillType '{line.RebillType}' is not allowed",
+                "Bill",
+                billId));
+        }
+
+        if (hasRebillTo)
+        {
+            if (!hasRebillType)
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-108",
+                    $"Bill '{billId}' line requires rebillType when rebillToProjectId is set",
+                    "Bill",
+                    billId));
+            }
+            else if (!projectsById.ContainsKey(line.RebillToProjectId!))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-108",
+                    $"Bill '{billId}' line references unknown rebillToProjectId '{line.RebillToProjectId}'",
+                    "Bill",
+                    billId));
+            }
+        }
+
+        if (hasRebillType && line.RebillType is "markup" or "price" && line.RebillFactor is null)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-108",
+                $"Bill '{billId}' line requires rebillFactor when rebillType is markup or price",
+                "Bill",
+                billId));
+        }
+    }
+
+    private static bool DocumentFullyReferencesProject(
+        string? headerProjectId,
+        IEnumerable<string?> lineProjectIds,
+        string projectId) =>
+        string.Equals(headerProjectId, projectId, StringComparison.Ordinal)
+        || lineProjectIds.All(id => string.Equals(id, projectId, StringComparison.Ordinal));
+
+    private static void ValidatePalmerWorkspace(Canon canon, List<ValidationViolation> violations)
+    {
+        const string quoteId = "quote-005";
+        const string salesOrderId = "so-005";
+        const string invoiceId = "inv-003";
+
+        var quote = canon.Quotes.FirstOrDefault(q => q.QuoteId == quoteId);
+        var salesOrder = canon.SalesOrders.FirstOrDefault(s => s.SalesOrderId == salesOrderId);
+        var invoice = canon.Invoices.FirstOrDefault(i => i.InvoiceId == invoiceId);
+
+        if (quote is not null
+            && !DocumentFullyReferencesProject(
+                quote.ProjectId,
+                quote.Lines.Select(l => l.ProjectId),
+                PalmerIdentityVaultId))
+        {
+            violations.Add(new ValidationViolation(
+                "VR-107",
+                $"Quote '{quoteId}' must reference palmer-identity-vault on the header or every line",
+                "Quote",
+                quoteId));
+        }
+
+        if (salesOrder is not null
+            && !DocumentFullyReferencesProject(
+                salesOrder.ProjectId,
+                salesOrder.Lines.Select(l => l.ProjectId),
+                PalmerIdentityVaultId))
+        {
+            violations.Add(new ValidationViolation(
+                "VR-107",
+                $"Sales order '{salesOrderId}' must reference palmer-identity-vault on the header or every line",
+                "SalesOrder",
+                salesOrderId));
+        }
+
+        if (invoice is not null
+            && !DocumentFullyReferencesProject(
+                invoice.ProjectId,
+                invoice.Lines.Select(l => l.ProjectId),
+                PalmerIdentityVaultId))
+        {
+            violations.Add(new ValidationViolation(
+                "VR-107",
+                $"Invoice '{invoiceId}' must reference palmer-identity-vault on the header or every line",
+                "Invoice",
+                invoiceId));
+        }
+
+        var hasOpenPalmerEstimate = canon.Quotes.Any(q =>
+            (string.Equals(q.Status, "Sent", StringComparison.Ordinal)
+             || string.Equals(q.Status, "Draft", StringComparison.Ordinal))
+            && (string.Equals(q.ProjectId, PalmerIdentityVaultId, StringComparison.Ordinal)
+                || q.Lines.Any(l => string.Equals(l.ProjectId, PalmerIdentityVaultId, StringComparison.Ordinal))));
+
+        if (!hasOpenPalmerEstimate)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-107",
+                "At least one Draft or Sent quote must reference palmer-identity-vault",
+                "Quote",
+                "quotes"));
+        }
+
+        var hasMarkupRebillBill = canon.Bills
+            .SelectMany(b => b.Lines)
+            .Any(l => l.RebillType == "markup" && l.RebillFactor is > 0 && l.ProjectId == PalmerIdentityVaultId);
+        var hasCrossRebillBill = canon.Bills
+            .SelectMany(b => b.Lines)
+            .Any(l => l.ProjectId == BlackBessRouteOptimiserId
+                      && l.RebillToProjectId == PalmerIdentityVaultId);
+        var hasCostOnlyBillLine = canon.Bills
+            .SelectMany(b => b.Lines)
+            .Any(l => !string.IsNullOrWhiteSpace(l.ProjectId)
+                      && string.IsNullOrWhiteSpace(l.RebillType)
+                      && string.IsNullOrWhiteSpace(l.RebillToProjectId));
+
+        if (!hasMarkupRebillBill || !hasCrossRebillBill || !hasCostOnlyBillLine)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-108",
+                "Bill lines must include Palmer markup rebill, cross-project Black Bess to Palmer rebill, and cost-only project line",
+                "Bill",
+                "bills"));
+        }
+    }
+
+    private static void ValidateNotes(
+        Canon canon,
+        HashSet<string> personaIds,
+        List<ValidationViolation> violations)
+    {
+        var projectIds = canon.Projects.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var hasTurpinContact = false;
+        var hasPalmerProject = false;
+
+        foreach (var note in canon.Notes)
+        {
+            if (!seen.Add(note.NoteId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-109",
+                    $"Duplicate note id '{note.NoteId}'",
+                    "CanonNote",
+                    note.NoteId));
+            }
+
+            if (string.IsNullOrWhiteSpace(note.ContactId) && string.IsNullOrWhiteSpace(note.ProjectId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-109",
+                    $"Note '{note.NoteId}' requires contactId or projectId",
+                    "CanonNote",
+                    note.NoteId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(note.ContactId) && !personaIds.Contains(note.ContactId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-109",
+                    $"Note '{note.NoteId}' references unknown contact '{note.ContactId}'",
+                    "CanonNote",
+                    note.NoteId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(note.ProjectId))
+            {
+                if (!projectIds.Contains(note.ProjectId))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-109",
+                        $"Note '{note.NoteId}' references unknown project '{note.ProjectId}'",
+                        "CanonNote",
+                        note.NoteId));
+                }
+                else if (note.ProjectId == PalmerIdentityVaultId)
+                {
+                    hasPalmerProject = true;
+                }
+            }
+
+            if (note.ContactId == "dick-turpin")
+            {
+                hasTurpinContact = true;
+            }
+        }
+
+        if (canon.Notes.Count < 2)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-109",
+                "At least 2 accounting notes required",
+                "CanonNote",
+                "notes"));
+        }
+
+        if (!hasTurpinContact || !hasPalmerProject)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-109",
+                "Notes must include one Turpin Enterprises contact note and one Palmer project note",
+                "CanonNote",
+                "notes"));
+        }
+    }
+
+    private static void ValidateBankAccounts(Canon canon, List<ValidationViolation> violations)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var account in canon.BankAccounts)
+        {
+            if (!seen.Add(account.BankAccountId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-110",
+                    $"Duplicate bank account id '{account.BankAccountId}'",
+                    "BankAccount",
+                    account.BankAccountId));
+            }
+
+            if (!string.Equals(account.Currency, "GBP", StringComparison.Ordinal))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-110",
+                    $"Bank account '{account.BankAccountId}' currency must be GBP",
+                    "BankAccount",
+                    account.BankAccountId));
+            }
+        }
+
+        if (canon.BankAccounts.Count < 2)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-110",
+                "At least 2 bank accounts required",
+                "BankAccount",
+                "bankAccounts"));
+        }
+    }
+
+    private static void ValidateBankTransactionExplanations(
+        Canon canon,
+        List<ValidationViolation> violations)
+    {
+        var projectIds = canon.Projects.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+        var invoiceIds = canon.Invoices.Select(i => i.InvoiceId).ToHashSet(StringComparer.Ordinal);
+        var billIds = canon.Bills.Select(b => b.BillId).ToHashSet(StringComparer.Ordinal);
+        var bankAccountIds = canon.BankAccounts.Select(b => b.BankAccountId).ToHashSet(StringComparer.Ordinal);
+        var capitalAssetIds = canon.CapitalAssets.Select(a => a.CapitalAssetId).ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        var hasCategory = false;
+        var hasProjectRebill = false;
+        var hasInvoice = false;
+        var hasBill = false;
+        var hasTransfer = false;
+
+        foreach (var explanation in canon.BankTransactionExplanations)
+        {
+            if (!seen.Add(explanation.ExplanationId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-111",
+                    $"Duplicate explanation id '{explanation.ExplanationId}'",
+                    "BankTransactionExplanation",
+                    explanation.ExplanationId));
+            }
+
+            if (explanation.GrossValue == 0)
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-111",
+                    $"Explanation '{explanation.ExplanationId}' grossValue must not be zero",
+                    "BankTransactionExplanation",
+                    explanation.ExplanationId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.ProjectId)
+                && !projectIds.Contains(explanation.ProjectId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-111",
+                    $"Explanation '{explanation.ExplanationId}' references unknown project",
+                    "BankTransactionExplanation",
+                    explanation.ExplanationId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.InvoiceId))
+            {
+                hasInvoice = true;
+                if (!invoiceIds.Contains(explanation.InvoiceId))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-111",
+                        $"Explanation '{explanation.ExplanationId}' references unknown invoice",
+                        "BankTransactionExplanation",
+                        explanation.ExplanationId));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.BillId))
+            {
+                hasBill = true;
+                if (!billIds.Contains(explanation.BillId))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-111",
+                        $"Explanation '{explanation.ExplanationId}' references unknown bill",
+                        "BankTransactionExplanation",
+                        explanation.ExplanationId));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.FromBankAccountId)
+                || !string.IsNullOrWhiteSpace(explanation.ToBankAccountId))
+            {
+                hasTransfer = true;
+                if (!bankAccountIds.Contains(explanation.FromBankAccountId ?? string.Empty)
+                    || !bankAccountIds.Contains(explanation.ToBankAccountId ?? string.Empty)
+                    || string.Equals(explanation.FromBankAccountId, explanation.ToBankAccountId, StringComparison.Ordinal))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-111",
+                        $"Explanation '{explanation.ExplanationId}' transfer must use two distinct bank accounts",
+                        "BankTransactionExplanation",
+                        explanation.ExplanationId));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.SpendCategory) && string.IsNullOrWhiteSpace(explanation.ProjectId))
+            {
+                hasCategory = true;
+            }
+
+            if (!string.IsNullOrWhiteSpace(explanation.ProjectId)
+                && explanation.RebillType == "markup"
+                && explanation.RebillFactor is > 0)
+            {
+                hasProjectRebill = true;
+            }
+
+            if (explanation.IsCapitalPurchase == true)
+            {
+                if (string.IsNullOrWhiteSpace(explanation.CapitalAssetId)
+                    || !capitalAssetIds.Contains(explanation.CapitalAssetId))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-115",
+                        $"Explanation '{explanation.ExplanationId}' capital purchase requires valid capitalAssetId",
+                        "BankTransactionExplanation",
+                        explanation.ExplanationId));
+                }
+            }
+        }
+
+        if (!hasCategory || !hasProjectRebill || !hasInvoice || !hasBill || !hasTransfer)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-111",
+                "Bank explanations must cover category spend, project markup rebill, invoice receipt, bill payment, and transfer",
+                "BankTransactionExplanation",
+                "bankTransactionExplanations"));
+        }
+    }
+
+    private static void ValidateCreditNoteReconciliations(Canon canon, List<ValidationViolation> violations)
+    {
+        var creditNotesById = canon.CreditNotes.ToDictionary(c => c.CreditNoteId);
+        var invoicesById = canon.Invoices.ToDictionary(i => i.InvoiceId);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var reconciliation in canon.CreditNoteReconciliations)
+        {
+            if (!seen.Add(reconciliation.ReconciliationId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-112",
+                    $"Duplicate reconciliation id '{reconciliation.ReconciliationId}'",
+                    "CreditNoteReconciliation",
+                    reconciliation.ReconciliationId));
+            }
+
+            if (reconciliation.GrossValue <= 1)
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-112",
+                    $"Reconciliation '{reconciliation.ReconciliationId}' grossValue must be greater than 1",
+                    "CreditNoteReconciliation",
+                    reconciliation.ReconciliationId));
+            }
+
+            if (!creditNotesById.TryGetValue(reconciliation.CreditNoteId, out var creditNote))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-112",
+                    $"Reconciliation references unknown credit note '{reconciliation.CreditNoteId}'",
+                    "CreditNoteReconciliation",
+                    reconciliation.ReconciliationId));
+                continue;
+            }
+
+            if (!invoicesById.TryGetValue(reconciliation.InvoiceId, out var invoice))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-112",
+                    $"Reconciliation references unknown invoice '{reconciliation.InvoiceId}'",
+                    "CreditNoteReconciliation",
+                    reconciliation.ReconciliationId));
+                continue;
+            }
+
+            if (!string.Equals(creditNote.AccountId, invoice.AccountId, StringComparison.Ordinal))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-112",
+                    $"Reconciliation '{reconciliation.ReconciliationId}' credit note and invoice must share accountId",
+                    "CreditNoteReconciliation",
+                    reconciliation.ReconciliationId));
+            }
+
+            if (reconciliation.GrossValue > invoice.AmountDue)
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-112",
+                    $"Reconciliation '{reconciliation.ReconciliationId}' grossValue exceeds invoice amountDue",
+                    "CreditNoteReconciliation",
+                    reconciliation.ReconciliationId));
+            }
+        }
+
+        if (canon.CreditNoteReconciliations.Count < 1)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-112",
+                "At least one credit note reconciliation required",
+                "CreditNoteReconciliation",
+                "creditNoteReconciliations"));
+        }
+    }
+
+    private static void ValidatePriceListItems(Canon canon, List<ValidationViolation> violations)
+    {
+        var productIds = canon.Products.Select(p => p.ProductId).ToHashSet(StringComparer.Ordinal);
+        var stockIds = canon.StockItems.Select(s => s.StockItemId).ToHashSet(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var item in canon.PriceListItems)
+        {
+            if (!seen.Add(item.PriceListItemId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-113",
+                    $"Duplicate price list item id '{item.PriceListItemId}'",
+                    "PriceListItem",
+                    item.PriceListItemId));
+            }
+
+            if (!AllowedVatStatuses.Contains(item.VatStatus))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-113",
+                    $"Price list item '{item.PriceListItemId}' vatStatus is not allowed",
+                    "PriceListItem",
+                    item.PriceListItemId));
+            }
+
+            if (item.Price < 0)
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-113",
+                    $"Price list item '{item.PriceListItemId}' price must be non-negative",
+                    "PriceListItem",
+                    item.PriceListItemId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.ProductId) && !productIds.Contains(item.ProductId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-113",
+                    $"Price list item '{item.PriceListItemId}' references unknown product",
+                    "PriceListItem",
+                    item.PriceListItemId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(item.StockItemId) && !stockIds.Contains(item.StockItemId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-113",
+                    $"Price list item '{item.PriceListItemId}' references unknown stockItemId",
+                    "PriceListItem",
+                    item.PriceListItemId));
+            }
+        }
+
+        if (canon.PriceListItems.Count < 4)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-113",
+                "At least 4 price list items required",
+                "PriceListItem",
+                "priceListItems"));
+        }
+    }
+
+    private static void ValidateCapitalAssetsAndPurchases(Canon canon, List<ValidationViolation> violations)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var hasDisposed = false;
+        var hasPurchaseLink = false;
+
+        foreach (var asset in canon.CapitalAssets)
+        {
+            if (!seen.Add(asset.CapitalAssetId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-115",
+                    $"Duplicate capital asset id '{asset.CapitalAssetId}'",
+                    "CapitalAsset",
+                    asset.CapitalAssetId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(asset.DisposedOn))
+            {
+                hasDisposed = true;
+                if (!TryCompareDates(asset.PurchasedOn, asset.DisposedOn, out var disposalOrder) || disposalOrder > 0)
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-115",
+                        $"Capital asset '{asset.CapitalAssetId}' disposedOn must be on or after purchasedOn",
+                        "CapitalAsset",
+                        asset.CapitalAssetId));
+                }
+            }
+        }
+
+        if (canon.BankTransactionExplanations.Any(e => e.IsCapitalPurchase == true))
+        {
+            hasPurchaseLink = true;
+        }
+
+        if (canon.Expenses.Any(e => e.IsCapitalPurchase == true))
+        {
+            hasPurchaseLink = true;
+        }
+
+        if (!hasDisposed)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-115",
+                "At least one capital asset must set disposedOn",
+                "CapitalAsset",
+                "capitalAssets"));
+        }
+
+        if (!hasPurchaseLink)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-115",
+                "At least one expense or bank explanation must flag a capital purchase",
+                "CapitalAsset",
+                "capitalAssets"));
+        }
+
+        if (canon.CapitalAssets.Count < 2)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-115",
+                "At least 2 capital assets required",
+                "CapitalAsset",
+                "capitalAssets"));
+        }
+    }
+
+    private static void ValidateReferenceAccountingDatasets(
+        Canon canon,
+        HashSet<string> personaIds,
+        HashSet<string> organisationIds,
+        List<ValidationViolation> violations)
+    {
+        var projectIds = canon.Projects.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
+
+        if (canon.StockItems.Count < 1)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-116",
+                "At least one stock item required for reference dataset coverage",
+                "StockItem",
+                "stockItems"));
+        }
+
+        if (canon.RecurringInvoices.Count < 1)
+        {
+            violations.Add(new ValidationViolation(
+                "VR-116",
+                "At least one recurring invoice required for reference dataset coverage",
+                "RecurringInvoice",
+                "recurringInvoices"));
+        }
+
+        foreach (var recurring in canon.RecurringInvoices)
+        {
+            if (!organisationIds.Contains(recurring.AccountId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-116",
+                    $"Recurring invoice '{recurring.RecurringInvoiceId}' references unknown account",
+                    "RecurringInvoice",
+                    recurring.RecurringInvoiceId));
+            }
+
+            if (!AllowedRecurringStatuses.Contains(recurring.Status))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-116",
+                    $"Recurring invoice '{recurring.RecurringInvoiceId}' status is not allowed",
+                    "RecurringInvoice",
+                    recurring.RecurringInvoiceId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(recurring.ContactId) && !personaIds.Contains(recurring.ContactId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-116",
+                    $"Recurring invoice '{recurring.RecurringInvoiceId}' references unknown contact",
+                    "RecurringInvoice",
+                    recurring.RecurringInvoiceId));
+            }
+
+            if (!string.IsNullOrWhiteSpace(recurring.ProjectId) && !projectIds.Contains(recurring.ProjectId))
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-116",
+                    $"Recurring invoice '{recurring.RecurringInvoiceId}' references unknown project",
+                    "RecurringInvoice",
+                    recurring.RecurringInvoiceId));
+            }
         }
     }
 

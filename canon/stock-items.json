@@ -1,0 +1,16 @@
+[
+  {
+    "stockItemId": "stk-advisory-hour",
+    "description": "Identity Management Advisory Hour (stock)",
+    "openingQuantity": 0,
+    "openingBalance": 0,
+    "currency": "GBP"
+  },
+  {
+    "stockItemId": "stk-equine-hire-day",
+    "description": "Equine Asset Hire — Day Rate (stock)",
+    "openingQuantity": 2,
+    "openingBalance": 1700,
+    "currency": "GBP"
+  }
+]
