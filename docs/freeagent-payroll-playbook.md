@@ -24,5 +24,7 @@ Between the **previous** and **latest** pay period:
 
 ## Related
 
+- [canon/README.md](../canon/README.md#freeagentnet-seedable-vs-reference-only) — seedable vs reference-only datasets.
+- [product-surfaces.md](./product-surfaces.md) — Hugo/Blazor vs canon-only channel split.
 - Issue [turpinverse#115](https://github.com/markheydon/turpinverse/issues/115) — accounting fixtures scope.
 - FreeAgent.NET console smoke harness: [freeagent-dotnet#222](https://github.com/markheydon/freeagent-dotnet/issues/222).

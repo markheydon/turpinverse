@@ -78,7 +78,7 @@ Console smoke harness changes stay in [freeagent-dotnet#222](https://github.com/
 Membership, deals, cases, projects, and export behaviour are documented in human-readable form:
 
 - [docs/entity-relationships.md](../docs/entity-relationships.md) — join graph (Mermaid)
-- [docs/validation-rules.md](../docs/validation-rules.md) — automated rule codes (VR-001…)
+- [docs/validation-rules.md](../docs/validation-rules.md) — automated rule codes (VR-001 through VR-116)
 
 **Contact export rule:** one CSV row per `(persona, organisation)` membership when using this repo's Blazor exporter — not one row per person.
 
