@@ -25,11 +25,19 @@ public class TimeslipValidatorTests
     {
         var canon = CreateCanon(
             [Timeslip("ts-001", invoiceId: "invoice-missing")],
-            [BillableTask("task-001")]);
+            [BillableTask("task-001")],
+            projects: [PalmerProject()]);
 
         var result = _validator.Validate(canon);
 
-        Assert.Contains(result.Violations, v => v.Rule == "VR-104" && v.EntityId == "ts-001");
+        Assert.Contains(
+            result.Violations,
+            v => v.Rule == "VR-104"
+                && v.EntityId == "ts-001"
+                && v.Message.Contains("invoice-missing", StringComparison.Ordinal));
+        Assert.DoesNotContain(
+            result.Violations,
+            v => v.Rule == "VR-104" && v.EntityId == "invoice-missing");
     }
 
     [Fact]
@@ -58,7 +66,8 @@ public class TimeslipValidatorTests
 
     private static Canon CreateCanon(
         IReadOnlyList<Timeslip> timeslips,
-        IReadOnlyList<ProjectTask> tasks) =>
+        IReadOnlyList<ProjectTask> tasks,
+        IReadOnlyList<Project>? projects = null) =>
         new()
         {
             Version = "1.9.0",
@@ -75,8 +84,21 @@ public class TimeslipValidatorTests
             },
             TaxRates = [],
             Products = [],
+            Projects = projects ?? [],
             ProjectTasks = tasks,
             Timeslips = timeslips
+        };
+
+    private static Project PalmerProject() =>
+        new()
+        {
+            Id = "palmer-identity-vault",
+            Title = "Palmer Identity Vault",
+            Summary = "Summary",
+            Image = "/img.png",
+            Tags = ["security"],
+            Links = [],
+            OrganisationId = "turpin-enterprises"
         };
 
     private static Timeslip Timeslip(
@@ -105,7 +127,7 @@ public class TimeslipValidatorTests
             ProjectId = projectId,
             Name = "Billable task",
             IsBillable = true,
-            Status = "Open"
+            Status = "Active"
         };
 
     private static ProjectTask NonBillableTask(string taskId) => BillableTask(taskId) with { IsBillable = false };

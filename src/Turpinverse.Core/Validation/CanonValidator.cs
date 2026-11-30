@@ -4218,7 +4218,7 @@ public sealed partial class CanonValidator
                     "VR-104",
                     $"Timeslip '{timeslip.TimeslipId}' references unknown invoice '{timeslip.InvoiceId}'",
                     "Timeslip",
-                    timeslip.InvoiceId));
+                    timeslip.TimeslipId));
             }
         }
 

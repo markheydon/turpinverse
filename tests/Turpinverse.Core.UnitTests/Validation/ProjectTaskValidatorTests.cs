@@ -69,6 +69,6 @@ public class ProjectTaskValidatorTests
             ProjectId = projectId,
             Name = "Example task",
             IsBillable = true,
-            Status = "Open"
+            Status = "Active"
         };
 }
