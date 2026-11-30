@@ -259,15 +259,15 @@ Turpinverse holds **business facts** (who spent what, which document belongs to 
 
 ### One contact per organisation (seeders)
 
-Some accounting sandboxes create **one contact per organisation**. Canon does not: many accounts have several `memberPersonaIds`, and a document’s `contactId` names **who appears on that paper**, not necessarily `organisation.primaryContactId`. Linked rows only have to share the same **account** (`accountId`, `supplierAccountId`, or the project’s `organisationId`); VR-082, VR-112, and related commercial rules enforce that account alignment on credit notes and reconciliations. They do **not** require the same persona on both sides — the intentional persona splits on those links are listed below and locked by `CanonOneContactSeederJoinTests`.
+Some accounting sandboxes create **one contact per organisation**. Canon does not: many accounts have several `memberPersonaIds`, and a document’s `contactId` names **who appears on that paper**, not necessarily `organisation.primaryContactId`. Linked rows only have to share the same **account** (`accountId`, `supplierAccountId`, or the project’s `organisationId`); VR-082, VR-112, and related commercial rules enforce that account alignment on credit notes and reconciliations. They do **not** require the same persona on both sides - the intentional persona splits on those links are listed below and locked by `CanonOneContactSeederJoinTests`.
 
 When seeding one contact per organisation:
 
-- Key the supplier or customer contact from the **document counterparty** (`accountId` or `supplierAccountId`), or from `project.organisationId` on project-only accounting notes — not from `contactId` alone.
+- Key the supplier or customer contact from the **document counterparty** (`accountId` or `supplierAccountId`), or from `project.organisationId` on project-only accounting notes - not from `contactId` alone.
 - Treat header `contactId` as the member named on that record. Do **not** require it to match `primaryContactId`, or the `contactId` on the other side of a credit reconciliation, optional `dealId` / `caseId`, or a linked quote or sales order.
 - Do **not** rewrite persona ids in canon to force a single contact per account; the split rows are intentional cast.
 
-**Linked rows with different personas (same account)** — the full shipped set; treat these as expected when mapping:
+**Linked rows with different personas (same account)** - the full shipped set; treat these as expected when mapping:
 
 | Join | Account | Personas on the link |
 |------|---------|---------------------|
@@ -279,7 +279,7 @@ When seeding one contact per organisation:
 
 Every other quote → sales order → invoice chain in canon uses one persona on the linked headers. Multi-member accounts often put different members on different papers without an FK tie (for example Henry vs Robert on `highway-commission`); that is valid and does not require a linked-row exception.
 
-**Accounting notes (`notes.json`)** are not CRM activities. A note with only `contactId` does not name an account. `note-001` (`dick-turpin`, home-books copy) must resolve to **Turpin Enterprises** (`turpin-enterprises`), not `persona.organisationIds[0]` — Dick’s first listed membership is `essex-gang`. Project-only notes (`note-002`, `note-003`) use `project.organisationId` instead. Expense `personaId` is the employee submitter, not the customer contact; do not derive the customer from the submitter’s `organisationIds[0]`.
+**Accounting notes (`notes.json`)** are not CRM activities. A note with only `contactId` does not name an account. `note-001` (`dick-turpin`, home-books copy) must resolve to **Turpin Enterprises** (`turpin-enterprises`), not `persona.organisationIds[0]` - Dick’s first listed membership is `essex-gang`. Project-only notes (`note-002`, `note-003`) use `project.organisationId` instead. Expense `personaId` is the employee submitter, not the customer contact; do not derive the customer from the submitter’s `organisationIds[0]`.
 
 `Category=CanonValidation` tests lock the linked-row inventory above; update this subsection and the test together if a new split is authored deliberately.
 

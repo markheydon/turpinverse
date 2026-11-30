@@ -4,6 +4,8 @@ Canon completeness checks enforced by `CanonValidator` in `src/Turpinverse.Core/
 
 **If this table and the code disagree, the code wins.** Run `GET /api/canon/validate` or `dotnet test --filter Category=CanonValidation` after canon edits.
 
+Some `Category=CanonValidation` tests live beside `CanonValidator` (for example `CanonOneContactSeederJoinTests` for one-contact-per-organisation sandbox mapping). They are not returned from `/api/canon/validate`; update them with the [One contact per organisation (seeders)](./entity-relationships.md#one-contact-per-organisation-seeders) subsection when linked-row persona splits change.
+
 Violations use `{ rule, message, entityType, entityId }`.
 
 ## Core referential integrity (VR-001–VR-012)
@@ -190,10 +192,10 @@ Violations use `{ rule, message, entityType, entityId }`.
 | VR-106 | Expense | `receiptFile` required when `hasReceipt` is true; safe path under `fixtures/`; no file when not receipted |
 | VR-107 | Palmer workspace | `quote-005` / `so-005` / `inv-003` reference Palmer on header or every line; ≥1 Draft or Sent Palmer quote |
 | VR-108 | Bill line | Rebill field consistency; flagship markup, cross-project, and cost-only lines |
-| VR-109 | Note | FKs; Turpin contact note and Palmer project note |
+| VR-109 | Note | FKs; Turpin contact note (`note-001` / `dick-turpin`) and Palmer project note; seeders must not map `note-001` via `organisationIds[0]` alone (see [seeders](./entity-relationships.md#one-contact-per-organisation-seeders)) |
 | VR-110 | Bank account | ≥2 accounts; unique ids; GBP |
 | VR-111 | Bank explanation | Variant coverage; FK integrity; transfer uses two accounts |
-| VR-112 | Credit reconciliation | `grossValue` > 1; matching account; gross ≤ invoice `amountDue` |
+| VR-112 | Credit reconciliation | `grossValue` > 1; credit note and invoice **account** match; gross ≤ invoice `amountDue`; **`contactId` may differ** on the pair (inventory under [seeders](./entity-relationships.md#one-contact-per-organisation-seeders)) |
 | VR-113 | Price list item | Shape, vatStatus enum, product/stock FKs |
 | VR-114 | Bill | ≥1 `isPaidByHirePurchase`; not on Draft |
 | VR-115 | Capital asset | Purchase link from expense or explanation; disposed asset row |
@@ -203,7 +205,7 @@ Violations use `{ rule, message, entityType, entityId }`.
 
 | Code | Scope | Pass condition |
 |------|-------|----------------|
-| VR-082 | Credit note | Unique ids/numbers; ≥3 credit notes; `creditNoteNumber` matches `CRN-YYYY-nnnn`; customer account; optional `invoiceId` same account |
+| VR-082 | Credit note | Unique ids/numbers; ≥3 credit notes; `creditNoteNumber` matches `CRN-YYYY-nnnn`; customer account; optional `invoiceId` same **account** (not same `contactId`; see [seeders](./entity-relationships.md#one-contact-per-organisation-seeders)) |
 | VR-083 | Credit note | Authored money; 2–5 nested lines; `currency` is `GBP` |
 
 ## Tone (TONE-001)
@@ -212,5 +214,6 @@ Forbidden patterns from `tone-guidelines.json` applied to organisation descripti
 
 ## Related docs
 
-- [entity-relationships.md](./entity-relationships.md) — join graph and repaired rows
-- [export-api.md](./export-api.md) — `/api/canon/validate` HTTP contract
+- [entity-relationships.md](./entity-relationships.md) - join graph, repaired rows, and [one contact per organisation (seeders)](./entity-relationships.md#one-contact-per-organisation-seeders)
+- [export-api.md](./export-api.md) - `/api/canon/validate` HTTP contract
+- [canon/README.md](../canon/README.md) - dataset entry for FreeAgent.NET and other consumers
