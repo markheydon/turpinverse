@@ -14,6 +14,7 @@ Turpinverse is **not** a Spec Kit project. Do not run `/speckit-*` commands or e
 |------|------------|
 | Edit demo data | `canon/*.json`, then run `Category=CanonValidation` tests |
 | Join / export rules | [`docs/entity-relationships.md`](docs/entity-relationships.md) |
+| Accounting sandbox seeders (one contact per org) | [`docs/entity-relationships.md#one-contact-per-organisation-seeders`](docs/entity-relationships.md#one-contact-per-organisation-seeders) and [`canon/README.md`](canon/README.md) |
 | Hugo vs Blazor behaviour | [`docs/product-surfaces.md`](docs/product-surfaces.md) |
 | Copy / humour | [`docs/universe-voice.md`](docs/universe-voice.md) |
 | HTTP export API | [`docs/export-api.md`](docs/export-api.md) |

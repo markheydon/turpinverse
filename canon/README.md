@@ -65,6 +65,8 @@ Example (relative path from another repo):
 
 [FreeAgent.NET](https://github.com/markheydon/freeagent-dotnet) maps Turpinverse ids; it does not own canon. Use this table when building sandbox seeders ([issue #115](https://github.com/markheydon/turpinverse/issues/115)).
 
+When the seeder creates **one contact per organisation**, read [One contact per organisation (seeders)](../docs/entity-relationships.md#one-contact-per-organisation-seeders) for expected persona splits on linked rows and how to resolve `note-001`.
+
 | Dataset | Typical consumer use |
 |---------|---------------------|
 | Expenses (with `receiptFile`), bills (rebill, hire purchase), notes, bank explanations, credit reconciliations, price list items, capital assets | **Seedable** — POST via public API where supported |

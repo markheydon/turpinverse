@@ -257,6 +257,32 @@ Fields: `activityId`, `type` (Call | Email | Meeting | Task | Note), `subject`, 
 
 Turpinverse holds **business facts** (who spent what, which document belongs to which project, hours and rates). Accounting products add their own wire shape: bank statement lines, nominal categories, company start dates, OAuth users, opening balances, and report payloads. [FreeAgent.NET](https://github.com/markheydon/freeagent-dotnet) is one such consumer; its seeders map canon rather than defining it.
 
+### One contact per organisation (seeders)
+
+Some accounting sandboxes create **one contact per organisation**. Canon does not: many accounts have several `memberPersonaIds`, and a document’s `contactId` names **who appears on that paper**, not necessarily `organisation.primaryContactId`. Linked rows only have to share the same **account** (`accountId`, `supplierAccountId`, or the project’s `organisationId`); VR-082, VR-112, and related commercial rules enforce that account alignment on credit notes and reconciliations. They do **not** require the same persona on both sides - the intentional persona splits on those links are listed below and locked by `CanonOneContactSeederJoinTests`.
+
+When seeding one contact per organisation:
+
+- Key the supplier or customer contact from the **document counterparty** (`accountId` or `supplierAccountId`), or from `project.organisationId` on project-only accounting notes - not from `contactId` alone.
+- Treat header `contactId` as the member named on that record. Do **not** require it to match `primaryContactId`, or the `contactId` on the other side of a credit reconciliation, optional `dealId` / `caseId`, or a linked quote or sales order.
+- Do **not** rewrite persona ids in canon to force a single contact per account; the split rows are intentional cast.
+
+**Linked rows with different personas (same account)** - the full shipped set; treat these as expected when mapping:
+
+| Join | Account | Personas on the link |
+|------|---------|---------------------|
+| `credit-note-reconciliations.json` `cnr-001` → `crn-002` / `inv-006` | `highway-commission` | Credit note `henry-clayton`; invoice `robert-finch` |
+| `invoices.json` `inv-005` → `case-014` | `highway-commission` | Invoice `henry-clayton`; case `robert-finch` (turnpike billing fault) |
+| `invoices.json` `inv-006` → `deal-018` | `highway-commission` | Invoice `robert-finch`; deal `henry-clayton` (`case-014` matches the `inv-006` invoice contact) |
+| `bills.json` `bill-003` → `deal-017` and `case-011` | `brazier-legal` (supplier) | Bill `mary-brazier`; deal and case `margaret-hayes` (customer invoice `inv-012` matches Margaret) |
+| `invoices.json` `inv-008` lines → `quote-004` / `so-004` | `king-equine-trading` | Invoice and order `george-chapman`; quote `black-bess` on `deal-022` (maintenance chain vs comprehensive estimate) |
+
+Every other quote → sales order → invoice chain in canon uses one persona on the linked headers. Multi-member accounts often put different members on different papers without an FK tie (for example Henry vs Robert on `highway-commission`); that is valid and does not require a linked-row exception.
+
+**Accounting notes (`notes.json`)** are not CRM activities. A note with only `contactId` does not name an account. `note-001` (`dick-turpin`, home-books copy) must resolve to **Turpin Enterprises** (`turpin-enterprises`), not `persona.organisationIds[0]` - Dick’s first listed membership is `essex-gang`. Project-only notes (`note-002`, `note-003`) use `project.organisationId` instead. Expense `personaId` is the employee submitter, not the customer contact; do not derive the customer from the submitter’s `organisationIds[0]`.
+
+`Category=CanonValidation` tests lock the linked-row inventory above; update this subsection and the test together if a new split is authored deliberately.
+
 ## Employee expenses, tasks, and time
 
 ```mermaid
