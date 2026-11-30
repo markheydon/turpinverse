@@ -4136,7 +4136,11 @@ public sealed partial class CanonValidator
         HashSet<string> personaIds,
         List<ValidationViolation> violations)
     {
-        var tasksById = canon.ProjectTasks.ToDictionary(t => t.TaskId);
+        var tasksById = new Dictionary<string, ProjectTask>(StringComparer.Ordinal);
+        foreach (var task in canon.ProjectTasks)
+        {
+            tasksById.TryAdd(task.TaskId, task);
+        }
         var projectIds = canon.Projects.Select(p => p.Id).ToHashSet(StringComparer.Ordinal);
         var invoiceIds = canon.Invoices.Select(i => i.InvoiceId).ToHashSet(StringComparer.Ordinal);
         var seenIds = new HashSet<string>(StringComparer.Ordinal);
@@ -4197,6 +4201,15 @@ public sealed partial class CanonValidator
                         "Timeslip",
                         timeslip.TimeslipId));
                 }
+            }
+
+            if (timeslip.Hours <= 0 || timeslip.Hours > 24)
+            {
+                violations.Add(new ValidationViolation(
+                    "VR-104",
+                    $"Timeslip '{timeslip.TimeslipId}' hours {timeslip.Hours} must be greater than 0 and at most 24",
+                    "Timeslip",
+                    timeslip.TimeslipId));
             }
 
             if (!string.IsNullOrWhiteSpace(timeslip.InvoiceId) && !invoiceIds.Contains(timeslip.InvoiceId))
