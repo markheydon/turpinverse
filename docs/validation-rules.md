@@ -113,7 +113,7 @@ Violations use `{ rule, message, entityType, entityId }`.
 | VR-068 | Quote | Unique `quoteId` / `quoteNumber`; ≥8 quotes; `quoteNumber` matches `QUO-YYYY-nnnn` |
 | VR-069 | Quote | `accountId` exists and organisation `roles` includes `customer` |
 | VR-070 | Quote | `contactId` omitted or exists and is a member of `accountId` |
-| VR-071 | Quote | `dealId` omitted or exists with matching `deal.accountId`; ≥2 quotes share one `dealId` |
+| VR-071 | Quote | `dealId` omitted or exists with matching `deal.accountId`; optional header `projectId` exists when set; ≥2 quotes share one `dealId` |
 | VR-072 | Quote line | `taxRateId` and optional `productId` exist; optional `projectId` exists and `project.organisationId` equals quote `accountId` |
 | VR-073 | Quote | Authored money: line totals, subtotal, tax (per-line VAT rounded to 2 dp, then summed), total, and `expiryDate` ≥ `issueDate` |
 | VR-074 | Quote | `status` in `Draft` \| `Sent` \| `Accepted` \| `Declined` \| `Expired`; `currency` is `GBP`; 2–5 nested lines each |
@@ -124,7 +124,7 @@ Violations use `{ rule, message, entityType, entityId }`.
 |------|-------|----------------|
 | VR-075 | Invoice | Unique `invoiceId` / `invoiceNumber`; ≥12 invoices; `invoiceNumber` matches `INV-YYYY-nnnn` |
 | VR-076 | Invoice | `accountId` exists and organisation `roles` includes `customer` |
-| VR-077 | Invoice | `contactId` omitted or exists and is a member of `accountId`; optional `dealId` exists with matching account; optional `caseId` exists and is **not** `case-011` |
+| VR-077 | Invoice | `contactId` omitted or exists and is a member of `accountId`; optional header `projectId` exists and `project.organisationId` equals invoice `accountId` when set; optional `dealId` exists with matching account; optional `caseId` exists and is **not** `case-011` |
 | VR-078 | Invoice line | Authored money and FK rules (products, projects, quotes, sales orders same account); 2–5 nested lines |
 | VR-079 | Invoice | `dueDate` ≥ `issueDate`; `amountDue` equals `total` minus sum of payments (void invoices: `amountDue` is 0) |
 | VR-080 | Invoice | `status` in `Draft` \| `Authorised` \| `Paid` \| `Overdue` \| `Void`; `currency` is `GBP`; at least one `Overdue`; `Paid` requires full settlement; `Overdue` requires `amountDue` > 0; `Draft` and `Void` require no payments |
@@ -142,7 +142,8 @@ Violations use `{ rule, message, entityType, entityId }`.
 | VR-084 | Sales order | Unique `salesOrderId` / `orderNumber`; ≥6 sales orders; `orderNumber` matches `SO-YYYY-nnnn` |
 | VR-085 | Sales order | `accountId` exists and organisation `roles` includes `customer` |
 | VR-086 | Sales order | `contactId` omitted or exists and is a member of `accountId` |
-| VR-087 | Sales order line | `taxRateId` and optional `productId` exist; optional `projectId` exists and `project.organisationId` equals order `accountId`; optional `quoteId` same account; optional `dealId` same account |
+| VR-087 | Sales order | Optional header `projectId` exists and `project.organisationId` equals order `accountId` when set; optional header `dealId` same account |
+| VR-087 | Sales order line | `taxRateId` and optional `productId` exist; optional `projectId` exists and `project.organisationId` equals order `accountId`; optional `quoteId` same account |
 | VR-088 | Sales order | Authored money; `requestedDeliveryDate` ≥ `orderDate` when set |
 | VR-089 | Sales order | `status` in `Draft` \| `Confirmed` \| `Fulfilled` \| `Cancelled`; `currency` is `GBP`; 1–5 nested lines each |
 
@@ -181,6 +182,11 @@ Violations use `{ rule, message, entityType, entityId }`.
 | VR-103 | ProjectTask | Unique `taskId`; ≥4 tasks; ≥2 tasks on `palmer-identity-vault` and on `black-bess-route-optimiser` |
 | VR-104 | Timeslip | Unique `timeslipId`; ≥4 timeslips; task and project alignment; billable slips only on billable tasks; optional `invoiceId` exists |
 | VR-105 | Project | `palmer-identity-vault` and `black-bess-route-optimiser` have `billingRatePerHour` > 0; ≥3 quote/order/invoice lines reference Palmer; ≥3 bill lines reference Black Bess |
+
+## Accounting fixtures (VR-106–VR-116)
+
+| Code | Scope | Pass condition |
+|------|-------|----------------|
 | VR-106 | Expense | `receiptFile` required when `hasReceipt` is true; safe path under `fixtures/`; no file when not receipted |
 | VR-107 | Palmer workspace | `quote-005` / `so-005` / `inv-003` reference Palmer on header or every line; ≥1 Draft or Sent Palmer quote |
 | VR-108 | Bill line | Rebill field consistency; flagship markup, cross-project, and cost-only lines |

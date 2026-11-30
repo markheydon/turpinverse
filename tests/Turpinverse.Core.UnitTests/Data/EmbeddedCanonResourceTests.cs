@@ -63,6 +63,16 @@ public class EmbeddedCanonResourceTests
     }
 
     [Fact]
+    public void DataAssembly_EmbedsReceiptFixtureBinary()
+    {
+        var resources = typeof(JsonCanonRepository).Assembly.GetManifestResourceNames();
+
+        Assert.Contains(
+            resources,
+            name => name.EndsWith(".canon.fixtures.receipt.png", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
     public void CoreAssembly_EmbedsCanonSchemaFromCanonSchemaFolder()
     {
         var resources = typeof(CanonSchemaValidator).Assembly.GetManifestResourceNames();

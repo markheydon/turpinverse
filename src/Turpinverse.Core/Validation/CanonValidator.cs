@@ -1287,7 +1287,7 @@ public sealed partial class CanonValidator
             if (!string.IsNullOrWhiteSpace(quote.ProjectId) && !projectsById.ContainsKey(quote.ProjectId))
             {
                 violations.Add(new ValidationViolation(
-                    "VR-072",
+                    "VR-071",
                     $"Quote '{quote.QuoteId}' references unknown project '{quote.ProjectId}'",
                     "Quote",
                     quote.QuoteId));
@@ -1632,6 +1632,26 @@ public sealed partial class CanonValidator
                     violations.Add(new ValidationViolation(
                         "VR-077",
                         $"Invoice '{invoice.InvoiceId}' references unknown case '{invoice.CaseId}'",
+                        "Invoice",
+                        invoice.InvoiceId));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(invoice.ProjectId))
+            {
+                if (!projectsById.TryGetValue(invoice.ProjectId, out var headerProject))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-077",
+                        $"Invoice '{invoice.InvoiceId}' references unknown project '{invoice.ProjectId}'",
+                        "Invoice",
+                        invoice.InvoiceId));
+                }
+                else if (!string.Equals(headerProject.OrganisationId, invoice.AccountId, StringComparison.Ordinal))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-077",
+                        $"Invoice '{invoice.InvoiceId}' project '{invoice.ProjectId}' is not sponsored by account '{invoice.AccountId}'",
                         "Invoice",
                         invoice.InvoiceId));
                 }
@@ -2115,6 +2135,26 @@ public sealed partial class CanonValidator
                     violations.Add(new ValidationViolation(
                         "VR-087",
                         $"Sales order '{salesOrder.SalesOrderId}' deal '{salesOrder.DealId}' belongs to a different account",
+                        "SalesOrder",
+                        salesOrder.SalesOrderId));
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(salesOrder.ProjectId))
+            {
+                if (!projectsById.TryGetValue(salesOrder.ProjectId, out var headerProject))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-087",
+                        $"Sales order '{salesOrder.SalesOrderId}' references unknown project '{salesOrder.ProjectId}'",
+                        "SalesOrder",
+                        salesOrder.SalesOrderId));
+                }
+                else if (!string.Equals(headerProject.OrganisationId, salesOrder.AccountId, StringComparison.Ordinal))
+                {
+                    violations.Add(new ValidationViolation(
+                        "VR-087",
+                        $"Sales order '{salesOrder.SalesOrderId}' project '{salesOrder.ProjectId}' is not sponsored by account '{salesOrder.AccountId}'",
                         "SalesOrder",
                         salesOrder.SalesOrderId));
                 }
@@ -4941,7 +4981,7 @@ public sealed partial class CanonValidator
             if (!string.IsNullOrWhiteSpace(asset.DisposedOn))
             {
                 hasDisposed = true;
-                if (string.CompareOrdinal(asset.DisposedOn, asset.PurchasedOn) < 0)
+                if (!TryCompareDates(asset.PurchasedOn, asset.DisposedOn, out var disposalOrder) || disposalOrder > 0)
                 {
                     violations.Add(new ValidationViolation(
                         "VR-115",

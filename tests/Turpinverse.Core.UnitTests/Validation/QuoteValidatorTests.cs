@@ -44,6 +44,20 @@ public class QuoteValidatorTests
     }
 
     [Fact]
+    public void Validate_QuoteHeaderUnknownProject_FailsVr071()
+    {
+        var canon = CreateCanon(
+        [
+            Quote("quote-1", projectId: "missing-project")
+        ],
+        organisations: [Organisation("highway-commission", roles: ["customer"])]);
+
+        var result = _validator.Validate(canon);
+
+        Assert.Contains(result.Violations, v => v.Rule == "VR-071" && v.EntityId == "quote-1");
+    }
+
+    [Fact]
     public void Validate_QuoteDealOnDifferentAccount_FailsVr071()
     {
         var canon = CreateCanon(
@@ -228,6 +242,7 @@ public class QuoteValidatorTests
         string accountId = "highway-commission",
         string? contactId = null,
         string? dealId = null,
+        string? projectId = null,
         string status = "Draft",
         string quoteNumber = "QUO-2026-0100",
         decimal subtotal = 2000,
@@ -241,6 +256,7 @@ public class QuoteValidatorTests
             AccountId = accountId,
             ContactId = contactId,
             DealId = dealId,
+            ProjectId = projectId,
             Status = status,
             IssueDate = "2026-01-01",
             ExpiryDate = "2026-02-01",
