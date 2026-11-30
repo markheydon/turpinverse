@@ -1,0 +1,12 @@
+[
+  {
+    "bankAccountId": "bank-operating",
+    "name": "Turpin Enterprises Operating",
+    "currency": "GBP"
+  },
+  {
+    "bankAccountId": "bank-reserve",
+    "name": "Turpin Enterprises Reserve",
+    "currency": "GBP"
+  }
+]

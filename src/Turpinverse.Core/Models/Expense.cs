@@ -16,5 +16,8 @@ public sealed record Expense
     public required bool Billable { get; init; }
     public decimal? MarkupPercent { get; init; }
     public bool? HasReceipt { get; init; }
+    public string? ReceiptFile { get; init; }
+    public bool? IsCapitalPurchase { get; init; }
+    public string? CapitalAssetId { get; init; }
     public required string Status { get; init; }
 }

@@ -6,7 +6,7 @@ Fictional Dick Turpin universe demo data: personas, organisations, deals, cases,
 
 1. Clone or submodule this repository (or copy this `canon/` folder).
 2. Read `canon.json` for the dataset version.
-3. Load the entity files listed below. Property names are **camelCase** JSON. Dataset version in `canon.json` is currently `1.9.0`.
+3. Load the entity files listed below. Property names are **camelCase** JSON. Dataset version in `canon.json` is currently `1.10.0`.
 4. Validate against [`schema/canon-schema.json`](schema/canon-schema.json) if your toolchain supports JSON Schema.
 5. For CRM-shaped CSV columns (optional), see [`schema/crm-export-schema.json`](schema/crm-export-schema.json).
 
@@ -27,14 +27,23 @@ Example (relative path from another repo):
 | `products.json` | Product/service catalogue (price book) |
 | `leads.json` | Pre-contact CRM prospects and qualification pipeline |
 | `activities.json` | CRM interaction history (calls, emails, meetings, tasks, notes) |
-| `expenses.json` | Employee out-of-pocket costs (billable markup, optional receipt flag) |
+| `expenses.json` | Employee out-of-pocket costs (billable markup, optional `hasReceipt` / `receiptFile`) |
+| `fixtures/receipt.png` | Shared receipt bytes for expenses with `hasReceipt: true` |
 | `project-tasks.json` | Delivery tasks under projects |
 | `timeslips.json` | Hours logged against tasks |
 | `quotes.json` | Sales quotes and estimates with nested line items |
 | `sales-orders.json` | Sales orders with nested line items (optional `quoteId` on lines) |
 | `invoices.json` | Sales invoices (accounts receivable) with nested line items |
 | `bills.json` | Supplier bills (accounts payable) with nested line items |
-| `payments.json` | Payments settling invoices or bills (`invoiceId` XOR `billId`) |
+| `payments.json` | Payments settling invoices or bills (`invoiceId` XOR `billId`) — not bank explanations |
+| `notes.json` | Accounting notes on contacts or projects (distinct from CRM activities) |
+| `bank-accounts.json` | Logical bank accounts (id and name only) |
+| `bank-transaction-explanations.json` | Bank line explanations after a matching transaction exists |
+| `credit-note-reconciliations.json` | Credit note allocations against invoices |
+| `price-list-items.json` | FreeAgent-style price list rows (not `products.json`) |
+| `stock-items.json` | Stock opening quantities and balances **(reference-only)** |
+| `recurring-invoices.json` | Recurring invoice templates **(reference-only)** |
+| `capital-assets.json` | Capital asset register (purchase and disposal dates) |
 | `credit-notes.json` | AR credit notes with nested line items |
 | `tax-rates.json` | UK VAT reference rates |
 | `events.json` | Timeline |
@@ -51,6 +60,18 @@ Example (relative path from another repo):
 | `tone-guidelines.json` | Humour rules and forbidden patterns |
 | `schema/canon-schema.json` | JSON Schema for all record types |
 | `schema/crm-export-schema.json` | CSV column contract for CRM import |
+
+## FreeAgent.NET: seedable vs reference-only
+
+[FreeAgent.NET](https://github.com/markheydon/freeagent-dotnet) maps Turpinverse ids; it does not own canon. Use this table when building sandbox seeders ([issue #115](https://github.com/markheydon/turpinverse/issues/115)).
+
+| Dataset | Typical consumer use |
+|---------|---------------------|
+| Expenses (with `receiptFile`), bills (rebill, hire purchase), notes, bank explanations, credit reconciliations, price list items, capital assets | **Seedable** — POST via public API where supported |
+| `stock-items.json`, `recurring-invoices.json` | **Reference-only** — stock and recurring invoice create are read-only in the FreeAgent API today |
+| Payroll | **Doc only** — [freeagent-payroll-playbook.md](../docs/freeagent-payroll-playbook.md); no payslip JSON |
+
+Console smoke harness changes stay in [freeagent-dotnet#222](https://github.com/markheydon/freeagent-dotnet/issues/222).
 
 ## How records join
 

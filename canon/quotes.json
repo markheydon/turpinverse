@@ -140,6 +140,7 @@
     "accountId": "brazier-legal",
     "contactId": "mary-brazier",
     "dealId": "deal-004",
+    "projectId": "palmer-identity-vault",
     "status": "Accepted",
     "issueDate": "1737-09-15",
     "expiryDate": "1737-10-31",
@@ -263,6 +264,41 @@
         "taxRateId": "tax-standard",
         "lineTotal": 1700,
         "productId": "equine-asset-hire-day"
+      }
+    ]
+  },
+  {
+    "quoteId": "quote-009",
+    "quoteNumber": "QUO-2026-0043",
+    "accountId": "brazier-legal",
+    "contactId": "mary-brazier",
+    "dealId": "deal-004",
+    "projectId": "palmer-identity-vault",
+    "status": "Sent",
+    "issueDate": "2026-06-01",
+    "expiryDate": "2026-09-30",
+    "currency": "GBP",
+    "subtotal": 1110,
+    "taxTotal": 222,
+    "total": 1332,
+    "notes": "Palmer vault phase-two advisory — estimate sent, awaiting counsel acceptance.",
+    "lines": [
+      {
+        "description": "Identity Management Advisory Hour",
+        "quantity": 6,
+        "unitPrice": 185,
+        "taxRateId": "tax-standard",
+        "lineTotal": 1110,
+        "productId": "identity-advisory-hour",
+        "projectId": "palmer-identity-vault"
+      },
+      {
+        "description": "Administrative scoping — phase-two estimate",
+        "quantity": 1,
+        "unitPrice": 0,
+        "taxRateId": "tax-zero",
+        "lineTotal": 0,
+        "projectId": "palmer-identity-vault"
       }
     ]
   }

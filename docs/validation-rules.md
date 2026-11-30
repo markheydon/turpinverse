@@ -181,6 +181,17 @@ Violations use `{ rule, message, entityType, entityId }`.
 | VR-103 | ProjectTask | Unique `taskId`; ≥4 tasks; ≥2 tasks on `palmer-identity-vault` and on `black-bess-route-optimiser` |
 | VR-104 | Timeslip | Unique `timeslipId`; ≥4 timeslips; task and project alignment; billable slips only on billable tasks; optional `invoiceId` exists |
 | VR-105 | Project | `palmer-identity-vault` and `black-bess-route-optimiser` have `billingRatePerHour` > 0; ≥3 quote/order/invoice lines reference Palmer; ≥3 bill lines reference Black Bess |
+| VR-106 | Expense | `receiptFile` required when `hasReceipt` is true; safe path under `fixtures/`; no file when not receipted |
+| VR-107 | Palmer workspace | `quote-005` / `so-005` / `inv-003` reference Palmer on header or every line; ≥1 Draft or Sent Palmer quote |
+| VR-108 | Bill line | Rebill field consistency; flagship markup, cross-project, and cost-only lines |
+| VR-109 | Note | FKs; Turpin contact note and Palmer project note |
+| VR-110 | Bank account | ≥2 accounts; unique ids; GBP |
+| VR-111 | Bank explanation | Variant coverage; FK integrity; transfer uses two accounts |
+| VR-112 | Credit reconciliation | `grossValue` > 1; matching account; gross ≤ invoice `amountDue` |
+| VR-113 | Price list item | Shape, vatStatus enum, product/stock FKs |
+| VR-114 | Bill | ≥1 `isPaidByHirePurchase`; not on Draft |
+| VR-115 | Capital asset | Purchase link from expense or explanation; disposed asset row |
+| VR-116 | Reference data | Minimum stock and recurring invoice rows; recurring FKs |
 
 ## Credit notes (VR-082–VR-083)
 

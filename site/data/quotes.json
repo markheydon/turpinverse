@@ -5,6 +5,7 @@
     "accountId": "highway-commission",
     "contactId": "henry-clayton",
     "dealId": "deal-006",
+    "projectId": null,
     "status": "Draft",
     "issueDate": "2026-06-01",
     "expiryDate": "2026-09-15",
@@ -41,6 +42,7 @@
     "accountId": "highway-commission",
     "contactId": "henry-clayton",
     "dealId": "deal-006",
+    "projectId": null,
     "status": "Sent",
     "issueDate": "2026-07-10",
     "expiryDate": "2026-09-30",
@@ -77,6 +79,7 @@
     "accountId": "millington-inn",
     "contactId": "anna-ward",
     "dealId": "deal-019",
+    "projectId": null,
     "status": "Sent",
     "issueDate": "2026-05-20",
     "expiryDate": "2026-08-31",
@@ -113,6 +116,7 @@
     "accountId": "king-equine-trading",
     "contactId": "black-bess",
     "dealId": "deal-022",
+    "projectId": null,
     "status": "Sent",
     "issueDate": "2026-08-01",
     "expiryDate": "2026-11-30",
@@ -149,6 +153,7 @@
     "accountId": "brazier-legal",
     "contactId": "mary-brazier",
     "dealId": "deal-004",
+    "projectId": "palmer-identity-vault",
     "status": "Accepted",
     "issueDate": "1737-09-15",
     "expiryDate": "1737-10-31",
@@ -175,7 +180,7 @@
         "taxRateId": "tax-standard",
         "lineTotal": 740,
         "productId": "identity-advisory-hour",
-        "projectId": null
+        "projectId": "palmer-identity-vault"
       }
     ]
   },
@@ -185,6 +190,7 @@
     "accountId": "epping-forest-authority",
     "contactId": "william-hargreaves",
     "dealId": "deal-008",
+    "projectId": null,
     "status": "Accepted",
     "issueDate": "2026-04-01",
     "expiryDate": "2026-10-31",
@@ -221,6 +227,7 @@
     "accountId": "york-racing-society",
     "contactId": "sarah-thornton",
     "dealId": null,
+    "projectId": null,
     "status": "Declined",
     "issueDate": "2026-03-10",
     "expiryDate": "2026-06-30",
@@ -257,6 +264,7 @@
     "accountId": "bayes-horsemanship",
     "contactId": "richard-bayes",
     "dealId": "deal-005",
+    "projectId": null,
     "status": "Expired",
     "issueDate": "1737-12-01",
     "expiryDate": "1738-01-31",
@@ -284,6 +292,43 @@
         "lineTotal": 1700,
         "productId": "equine-asset-hire-day",
         "projectId": null
+      }
+    ]
+  },
+  {
+    "quoteId": "quote-009",
+    "quoteNumber": "QUO-2026-0043",
+    "accountId": "brazier-legal",
+    "contactId": "mary-brazier",
+    "dealId": "deal-004",
+    "projectId": "palmer-identity-vault",
+    "status": "Sent",
+    "issueDate": "2026-06-01",
+    "expiryDate": "2026-09-30",
+    "currency": "GBP",
+    "subtotal": 1110,
+    "taxTotal": 222,
+    "total": 1332,
+    "notes": "Palmer vault phase-two advisory \u2014 estimate sent, awaiting counsel acceptance.",
+    "terms": null,
+    "lines": [
+      {
+        "description": "Identity Management Advisory Hour",
+        "quantity": 6,
+        "unitPrice": 185,
+        "taxRateId": "tax-standard",
+        "lineTotal": 1110,
+        "productId": "identity-advisory-hour",
+        "projectId": "palmer-identity-vault"
+      },
+      {
+        "description": "Administrative scoping \u2014 phase-two estimate",
+        "quantity": 1,
+        "unitPrice": 0,
+        "taxRateId": "tax-zero",
+        "lineTotal": 0,
+        "productId": null,
+        "projectId": "palmer-identity-vault"
       }
     ]
   }

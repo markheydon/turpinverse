@@ -2,7 +2,7 @@
 
 **CRM-shaped join graph** for Turpinverse canon and export. Shipped JSON, JSON Schema, and `CanonValidator` enforce this model for real-world CRM import fidelity while keeping Turpinverse as the source of truth for names and stories. Hugo and Blazor cover a **subset** of entity types for browsing and CSV export (see [product-surfaces.md](./product-surfaces.md)).
 
-Validation codes **VR-001** and up (including expenses and time **VR-100–VR-105**) are enforced in `CanonValidator`; export tests cover additional projection rules such as **VR-059** (see [validation-rules.md](./validation-rules.md)).
+Validation codes **VR-001** and up (including expenses and time **VR-100–VR-116**) are enforced in `CanonValidator`; export tests cover additional projection rules such as **VR-059** (see [validation-rules.md](./validation-rules.md)).
 
 Source of truth for **fields**: `canon/*.json`, [`canon/schema/canon-schema.json`](../canon/schema/canon-schema.json), and `src/Turpinverse.Core/Models/`. This page is the **join graph**.
 
@@ -275,7 +275,13 @@ erDiagram
 |------|------|
 | Expense → Persona | Submitter must be a member of `turpin-enterprises` (home books). |
 | Expense → Project | Optional cost `projectId`. When `billable` and `billableToProjectId` are set, `markupPercent` is the portable rebill markup (not product-specific field names). |
-| Expense receipt | `hasReceipt: true` marks that a receipt exists; file bytes stay with the consumer. |
+| Expense receipt | `hasReceipt: true` with optional `receiptFile` (relative path under `canon/fixtures/`). |
+| Bill line rebill | Optional `rebillType` / `rebillFactor` / `rebillToProjectId` when `projectId` is set (mirror expense rebill). |
+| Accounting notes | `notes.json` — `contactId` and/or `projectId` (not CRM `activities.json`). |
+| Bank explanation | `bank-transaction-explanations.json` links invoices, bills, projects, transfers, or category spend; distinct from `payments.json`. |
+| Credit reconciliation | `credit-note-reconciliations.json` allocates credit notes to invoices. |
+| Price list | `price-list-items.json` — not `products.json`. |
+| Capital asset | `capital-assets.json`; purchase flagged on expense or bank explanation; disposal may complete in consumer UI only. |
 | ProjectTask → Project | Required. `isBillable` drives whether timeslips may be billed. |
 | Timeslip → ProjectTask | Task `projectId` must equal timeslip `projectId`. |
 | Timeslip → Invoice | Optional; marks time already billed on that invoice. |
@@ -432,6 +438,7 @@ Deals and cases are authored in canon; they are not generated from membership ed
 | VR-103 | ProjectTask | Unique ids; ≥4 tasks; ≥2 per anchor project |
 | VR-104 | Timeslip | FK alignment; billable task match; ≥4 timeslips |
 | VR-105 | Project | Anchor projects have `billingRatePerHour`; thickened line `projectId` coverage |
+| VR-106–VR-116 | Accounting fixtures | Receipt bytes, Palmer workspace, bank stack, reconciliations, price list, hire purchase, capital, reference datasets |
 
 ## Repaired canon rows (shipped)
 
@@ -475,7 +482,16 @@ canon/
 ├── activities.json             # #38
 ├── expenses.json
 ├── project-tasks.json
-└── timeslips.json
+├── timeslips.json
+├── fixtures/receipt.png
+├── notes.json
+├── bank-accounts.json
+├── bank-transaction-explanations.json
+├── credit-note-reconciliations.json
+├── price-list-items.json
+├── stock-items.json              # reference-only for FreeAgent API
+├── recurring-invoices.json     # reference-only for FreeAgent API
+└── capital-assets.json
 ```
 
 See [canon/README.md](../canon/README.md) for how to consume these files from another project.

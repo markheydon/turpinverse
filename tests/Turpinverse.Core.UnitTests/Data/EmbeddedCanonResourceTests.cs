@@ -36,7 +36,15 @@ public class EmbeddedCanonResourceTests
         "activities.json",
         "expenses.json",
         "project-tasks.json",
-        "timeslips.json"
+        "timeslips.json",
+        "notes.json",
+        "bank-accounts.json",
+        "bank-transaction-explanations.json",
+        "credit-note-reconciliations.json",
+        "price-list-items.json",
+        "stock-items.json",
+        "recurring-invoices.json",
+        "capital-assets.json"
     ];
 
     [Fact]

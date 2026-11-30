@@ -1,0 +1,9 @@
+[
+  {
+    "reconciliationId": "cnr-001",
+    "creditNoteId": "crn-002",
+    "invoiceId": "inv-006",
+    "grossValue": 320,
+    "datedOn": "2026-06-15"
+  }
+]

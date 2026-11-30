@@ -15,6 +15,7 @@
     "total": 3504,
     "amountDue": 3504,
     "notes": "Supplier maintenance invoice \u2014 three hire-day equivalents plus advisory hours for fleet diagnostics.",
+    "isPaidByHirePurchase": true,
     "lines": [
       {
         "description": "Equine Asset Hire \u2014 Day Rate (supplier maintenance)",
@@ -23,7 +24,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 2550,
         "productId": "equine-asset-hire-day",
-        "projectId": null
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": "markup",
+        "rebillFactor": 10,
+        "rebillToProjectId": "palmer-identity-vault"
       },
       {
         "description": "Identity Management Advisory Hour",
@@ -32,7 +36,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 370,
         "productId": "identity-advisory-hour",
-        "projectId": null
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       }
     ]
   },
@@ -52,6 +59,7 @@
     "total": 5868,
     "amountDue": 0,
     "notes": "Equine hire for Black Bess Route Optimiser corridor trials \u2014 Turpin-side delivery project on supplier bill.",
+    "isPaidByHirePurchase": null,
     "lines": [
       {
         "description": "Equine Asset Hire \u2014 Day Rate (corridor trial)",
@@ -60,7 +68,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 4250,
         "productId": "equine-asset-hire-day",
-        "projectId": "black-bess-route-optimiser"
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       },
       {
         "description": "Overnight Logistics Surcharge",
@@ -69,7 +80,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 640,
         "productId": "overnight-logistics-surcharge",
-        "projectId": null
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       }
     ]
   },
@@ -89,6 +103,7 @@
     "total": 3360,
     "amountDue": 3360,
     "notes": "Q3 legal advisory supplier invoice under reconciliation \u2014 AP dispute tracked on case-011. Separate from customer retainer invoice.",
+    "isPaidByHirePurchase": null,
     "lines": [
       {
         "description": "Identity Management Advisory Hour",
@@ -97,7 +112,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 1850,
         "productId": "identity-advisory-hour",
-        "projectId": null
+        "projectId": "palmer-identity-vault",
+        "rebillType": "markup",
+        "rebillFactor": 15,
+        "rebillToProjectId": null
       },
       {
         "description": "Alias Documentation Pack",
@@ -106,7 +124,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 950,
         "productId": "alias-documentation-pack",
-        "projectId": null
+        "projectId": "palmer-identity-vault",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       }
     ]
   },
@@ -126,6 +147,7 @@
     "total": 2472,
     "amountDue": 0,
     "notes": "Supplier alias documentation and advisory charges for Project Yorkshire counsel handover.",
+    "isPaidByHirePurchase": null,
     "lines": [
       {
         "description": "Alias Documentation Pack",
@@ -134,7 +156,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 950,
         "productId": "alias-documentation-pack",
-        "projectId": null
+        "projectId": "palmer-identity-vault",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       },
       {
         "description": "Identity Management Advisory Hour",
@@ -143,7 +168,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 1110,
         "productId": "identity-advisory-hour",
-        "projectId": null
+        "projectId": "palmer-identity-vault",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       }
     ]
   },
@@ -163,6 +191,7 @@
     "total": 4464,
     "amountDue": 2464,
     "notes": "Overdue fleet maintenance supplier invoice \u2014 partial settlement received; balance disputed pending mileage reconciliation.",
+    "isPaidByHirePurchase": null,
     "lines": [
       {
         "description": "Equine Asset Hire \u2014 Day Rate",
@@ -171,7 +200,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 3400,
         "productId": "equine-asset-hire-day",
-        "projectId": null
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       },
       {
         "description": "Overnight Logistics Surcharge",
@@ -180,7 +212,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 320,
         "productId": "overnight-logistics-surcharge",
-        "projectId": null
+        "projectId": "black-bess-route-optimiser",
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       }
     ]
   },
@@ -200,6 +235,7 @@
     "total": 2946,
     "amountDue": 2946,
     "notes": "Draft compliance review supplier charges \u2014 not yet authorised for payment.",
+    "isPaidByHirePurchase": null,
     "lines": [
       {
         "description": "Identity Management Advisory Hour",
@@ -208,7 +244,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 555,
         "productId": "identity-advisory-hour",
-        "projectId": null
+        "projectId": null,
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       },
       {
         "description": "Alias Documentation Pack",
@@ -217,7 +256,10 @@
         "taxRateId": "tax-standard",
         "lineTotal": 1900,
         "productId": "alias-documentation-pack",
-        "projectId": null
+        "projectId": null,
+        "rebillType": null,
+        "rebillFactor": null,
+        "rebillToProjectId": null
       }
     ]
   }

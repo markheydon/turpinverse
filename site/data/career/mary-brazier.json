@@ -29,7 +29,8 @@
       "dealId": null,
       "caseIds": [],
       "featuredCta": null,
-      "featured": null
+      "featured": null,
+      "billingRatePerHour": 185
     }
   ],
   "achievements": []

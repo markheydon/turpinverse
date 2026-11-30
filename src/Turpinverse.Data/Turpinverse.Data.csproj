@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="..\..\canon\*.json" Link="canon\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\canon\fixtures\**\*" Link="canon\fixtures\%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <PropertyGroup>
