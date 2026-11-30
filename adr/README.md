@@ -26,3 +26,4 @@ Accepted decisions for Turpinverse data, consumers, and tooling. Newest numbered
 | [0012](adr-0012-crm-activities-surface.md) | CRM activities surface |
 | [0013](adr-0013-blazor-blueprint-ui.md) | Blazor Blueprint UI |
 | [0014](adr-0014-aspire-project-v2.md) | Aspire Project v2 resource |
+| [0015](adr-0015-aspire-17-apphost-sdk.md) | Aspire 17 AppHost packaging |

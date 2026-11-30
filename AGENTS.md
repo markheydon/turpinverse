@@ -153,6 +153,8 @@ dotnet test
 dotnet run --project src/Turpinverse.AppHost
 ```
 
+Use **Aspire CLI 17+** when running the AppHost so CLI tooling matches the centrally pinned Aspire 17 hosting packages (see [ADR-0015](adr/adr-0015-aspire-17-apphost-sdk.md)).
+
 Canon JSON is embedded from `canon/` via `Turpinverse.Data.csproj` and `Turpinverse.Core.csproj` — do not reintroduce a `src/Turpinverse.Data/canon/` tree.
 
 ## Not allowed without explicit instruction

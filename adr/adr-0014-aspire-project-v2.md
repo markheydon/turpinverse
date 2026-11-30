@@ -5,14 +5,14 @@ date: "2026-11-09"
 authors: "Turpinverse maintainers"
 tags: ["aspire", "orchestration"]
 supersedes: ""
-superseded_by: ""
+superseded_by: "adr-0015-aspire-17-apphost-sdk"
 ---
 
 # ADR-0014: Aspire Project v2 resource
 
 ## Status
 
-**Accepted**
+**Accepted** - superseded on 2026-11-30 by [ADR-0015](adr-0015-aspire-17-apphost-sdk.md). The sections below record the decision as it stood under Aspire 13.6.4.
 
 ## Context
 

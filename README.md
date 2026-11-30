@@ -53,7 +53,7 @@ See [docs/export-api.md](docs/export-api.md) and
 dotnet restore
 dotnet build
 
-# Run via Aspire (Blazor export app + dashboard)
+# Run via Aspire (Blazor export app + dashboard; requires Aspire CLI 17+)
 dotnet run --project src/Turpinverse.AppHost
 
 # Run canon validation tests
