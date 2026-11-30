@@ -49,6 +49,9 @@ public class CanonOneContactSeederJoinTests
 
         var note = canon.Notes.First(n => n.NoteId == "note-001");
         Assert.Equal("dick-turpin", note.ContactId);
+
+        var dick = canon.Personas.First(p => p.Id == "dick-turpin");
+        Assert.Equal(["essex-gang", "turpin-enterprises"], dick.OrganisationIds);
     }
 
     private static HashSet<string> CollectLinkedContactSplits(Canon canon)

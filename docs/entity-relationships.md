@@ -259,7 +259,7 @@ Turpinverse holds **business facts** (who spent what, which document belongs to 
 
 ### One contact per organisation (seeders)
 
-Some accounting sandboxes create **one contact per organisation**. Canon does not: many accounts have several `memberPersonaIds`, and a document’s `contactId` names **who appears on that paper**, not necessarily `organisation.primaryContactId`. Linked rows only have to share the same **account** (`accountId`, `supplierAccountId`, or the project’s `organisationId`) — not the same persona (VR-082, VR-112, and related commercial rules).
+Some accounting sandboxes create **one contact per organisation**. Canon does not: many accounts have several `memberPersonaIds`, and a document’s `contactId` names **who appears on that paper**, not necessarily `organisation.primaryContactId`. Linked rows only have to share the same **account** (`accountId`, `supplierAccountId`, or the project’s `organisationId`); VR-082, VR-112, and related commercial rules enforce that account alignment on credit notes and reconciliations. They do **not** require the same persona on both sides — the intentional persona splits on those links are listed below and locked by `CanonOneContactSeederJoinTests`.
 
 When seeding one contact per organisation:
 
