@@ -111,6 +111,16 @@ explicitly asks to update the .NET SDK or target framework, treat that as a
 separate coordinated migration: update the relevant pins and dependent
 framework families together, then run the repository's prescribed validation.
 
+## Aspire hosting (this repository)
+
+`Aspire.Hosting.*` versions live in `Directory.Packages.props` and may advance via
+Dependabot or explicit CPM edits. Alignment of [`aspire.config.json`](../../aspire.config.json)
+and other CLI-managed Aspire artefacts is **not** done by setting `sdk.version`
+(or similar) to match those package versions. The maintainer runs **`aspire update`**
+and tests afterward ([`docs/engineering.md`](../../docs/engineering.md#7-dependency-and-toolchain-pins)).
+When you bump or merge `Aspire.Hosting.*` without that step, report that `aspire update`
+is still required; do not patch `aspire.config.json` to "fix" the mismatch.
+
 ## Completion checklist
 
 - [ ] Update scope and repository versioning rules were followed.

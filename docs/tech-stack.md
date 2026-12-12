@@ -16,4 +16,4 @@ Short reference for Turpinverse technology choices. The demo datasets live in [`
 
 See [README.md](../README.md) for quickstart commands and testing standards.
 
-Contributor and Cursor agent setup (skills, rules, dev container): [`AGENTS.md`](../AGENTS.md) and [engineering.md](./engineering.md#6-agent-and-editor-tooling).
+Contributor and Cursor agent setup (skills, rules, dev container, dependency policy): [`AGENTS.md`](../AGENTS.md), [engineering.md](./engineering.md#6-agent-and-editor-tooling), and [dependency and toolchain pins](./engineering.md#7-dependency-and-toolchain-pins).

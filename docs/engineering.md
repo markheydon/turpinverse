@@ -55,3 +55,18 @@ Historical Spec Kit packs live under [`archive/specs/`](../archive/specs/) (froz
 Cursor rules under [`.cursor/rules/`](../.cursor/rules/) and the agent guide in [`AGENTS.md`](../AGENTS.md) define how assistants and contributors using Cursor should work in this repository. Project skills live in [`.agents/skills/`](../.agents/skills/); Aspire and .NET workflow skills load from Cursor plugin bundles configured in [`.cursor/settings.json`](../.cursor/settings.json).
 
 When you change dev container features, test conventions, skill routing, or Hugo/Playwright bootstrap scripts, update `AGENTS.md`, the relevant `.cursor/rules/*.mdc` files, and this section if maintenance expectations shift.
+
+## 7. Dependency and toolchain pins
+
+| Concern | Location | Who updates it |
+| --- | --- | --- |
+| NuGet (central versions) | [`Directory.Packages.props`](../Directory.Packages.props) | Dependabot (grouped PRs) or explicit maintainer/agent work |
+| Aspire CLI config and AppHost SDK alignment | [`aspire.config.json`](../aspire.config.json) and related generated or CLI-managed files | Maintainer via **`aspire update`** (not by hand-matching NuGet versions) |
+| .NET SDK selection | [`global.json`](../global.json) | Deliberate migration only |
+| Dev container tools | [`.devcontainer/devcontainer.json`](../.devcontainer/devcontainer.json) features and [`.devcontainer/devcontainer-lock.json`](../.devcontainer/devcontainer-lock.json) | Dev container or feature bumps |
+
+**Aspire hosting** — `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` sit on the Aspire 17 line ([ADR-0015](../adr/adr-0015-aspire-17-apphost-sdk.md)). Dependabot may bump those package versions in `Directory.Packages.props`; that is expected. Finishing the upgrade is a **manual** step: run `aspire update` from the repo root, review its changes, then build and test. Do **not** edit `aspire.config.json` (for example `sdk.version`) only to match the new NuGet versions; that can skip or fight what `aspire update` is meant to apply. Semver-major `Aspire.*` moves remain a deliberate migration (ADR, dev container CLI, skills), not routine Dependabot churn.
+
+**Dev container restore** — `postCreateCommand` runs [`.devcontainer/post-create.sh`](../.devcontainer/post-create.sh), which restores `Turpinverse.slnx`; do not duplicate restore in other lifecycle hooks unless a feature change requires it.
+
+**Agents** — Use [`update-dependencies`](../.agents/skills/update-dependencies/SKILL.md) for in-scope NuGet and toolchain work per [`AGENTS.md`](../AGENTS.md). When a change set includes `Aspire.Hosting.*` version bumps without a maintainer-run `aspire update`, note that Aspire config alignment is still outstanding; do not "fix" it by syncing `aspire.config.json` to the package versions.

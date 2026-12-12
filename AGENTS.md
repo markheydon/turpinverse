@@ -48,6 +48,7 @@ Intent for new work: a GitHub issue (templates under `.github/ISSUE_TEMPLATE/`) 
 | `dotnet-inspect` | Evidence-first .NET package and API investigation |
 | `blazor-blueprint` | BlazorBlueprint UI in `Turpinverse.Web` |
 | `playwright-cli` | Hugo site E2E and Playwright CLI workflows |
+| `update-dependencies` | Bumping pinned package, SDK, or toolchain versions within repo policy |
 
 ### Precedence (repository guidance wins)
 
@@ -56,7 +57,7 @@ Intent for new work: a GitHub issue (templates under `.github/ISSUE_TEMPLATE/`) 
 | Implementation / architecture | `implementation-guardrails` + ADRs | `csharp-refactoring`, `csharp-expert`, `msbuild` for mechanical or build-specific work |
 | Pre-merge review | `code-review` | - |
 | Tests | [`docs/engineering.md`](docs/engineering.md), [`.cursor/rules/testing.mdc`](.cursor/rules/testing.mdc) | `run-tests`, `platform-detection`, `code-testing`, `test-gap-analysis` |
-| NuGet / CPM | Explicit user approval in this file | `convert-to-cpm` when maintaining `Directory.Packages.props` |
+| NuGet / CPM | Explicit user approval in this file for add/remove; version bumps follow [`docs/engineering.md`](docs/engineering.md#7-dependency-and-toolchain-pins) | `update-dependencies`, `convert-to-cpm` for CPM structure |
 | EF Core | ADRs + conventions | `optimizing-ef-core-queries` |
 | Aspire / AppHost | `aspire` plugin router + `dotnet-inspect` | - |
 | Blazor Blueprint UI | `blazor-blueprint` | `dotnet-blazor` plugin for generic Blazor API lookup |
@@ -104,11 +105,15 @@ Bump centrally managed packages to the latest compatible stable versions where a
 dotnet test Turpinverse.slnx -c Release
 ```
 
+If `Aspire.Hosting.*` versions change in `Directory.Packages.props` (for example a Dependabot PR), do **not** hand-edit [`aspire.config.json`](aspire.config.json) to match. The maintainer completes Aspire alignment with **`aspire update`** and follow-up testing (see [engineering.md](docs/engineering.md#7-dependency-and-toolchain-pins)).
+
 ## Aspire and dependencies
 
 When a distributed app is modelled in a .NET Aspire AppHost, consume every integrated resource through the DI registrations and client types from the matching Aspire integration package. Do **not** construct connections from guessed or hard-coded connection strings when AppHost already models that resource.
 
 Do not unit-test Aspire AppHost resource modelling or orchestration.
+
+Repository-root [`aspire.config.json`](aspire.config.json) is the sole Aspire CLI config ([ADR-0015](adr/adr-0015-aspire-17-apphost-sdk.md)). The dev container installs Aspire CLI via the `ghcr.io/markheydon/devcontainer-features/aspire-cli` feature. Treat CLI config and AppHost SDK alignment as owned by **`aspire update`**, not by copying NuGet versions into `aspire.config.json`.
 
 ## Hugo site
 
