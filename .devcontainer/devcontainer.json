@@ -13,7 +13,7 @@
         "ghcr.io/devcontainers/features/go:1": {
             "version": "1.26.5"
         },
-        "ghcr.io/stu-bell/devcontainer-features/cursor-cli:0": {}
+        "ghcr.io/markheydon/devcontainer-features/cursor-cli:1": {}
     },
     "mounts": [
         {
@@ -39,7 +39,6 @@
     },
     "postStartCommand": "aspire certs trust --non-interactive",
     "postCreateCommand": "bash .devcontainer/post-create.sh && bash .devcontainer/install-playwright-browsers.sh",
-    "updateContentCommand": "dotnet restore Turpinverse.slnx",
     "forwardPorts": [
         1313,
         5051,
