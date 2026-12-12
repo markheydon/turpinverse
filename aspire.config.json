@@ -1,7 +1,9 @@
 {
-    "appHost": {
-        "path": "src/Turpinverse.AppHost/Turpinverse.AppHost.csproj",
-        "language": "csharp"
-    },
-    "channel": "stable"
+  "appHost": {
+    "path": "src/Turpinverse.AppHost/Turpinverse.AppHost.csproj",
+    "language": "csharp"
+  },
+  "sdk": {
+    "version": "17.0.1"
+  }
 }
